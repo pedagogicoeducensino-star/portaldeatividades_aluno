@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Área do Aluno - Portal de Atividades</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    :root {
+      --primaria: #F97316;
+      --primaria-hover: #EA580C;
+      --secundaria: #F59E0B;
+      --marrom-suave: #78350F;
+      --cinza-fundo: #F1F5F9;
+      --cinza-card: #FFFFFF;
+      --cinza-texto: #334155;
+      --cinza-borda: #E2E8F0;
+      --sucesso: #10B981;
+      --perigo: #EF4444;
+      --fonte-padrao: 15px;
+    }
+
+    body { background-color: var(--cinza-fundo); font-family: 'Segoe UI', system-ui, sans-serif; color: var(--cinza-texto); font-size: var(--fonte-padrao); line-height: 1.6; }
+
+    .fs-1, .fs-2, .fs-3, .fs-4, .fs-5, .fs-6 { font-size: var(--fonte-padrao) !important; }
+    h2, h4, h5 { font-size: 18px !important; font-weight: 700; }
+    h2.titulo-grande { font-size: 24px !important; }
+
+    .card-3d { background: var(--cinza-card); border-radius: 20px; padding: 32px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.04); border: 1px solid var(--cinza-borda); margin-bottom: 24px; transition: all 0.3s ease; }
+    .card-topo-laranja { border-top: 6px solid var(--primaria); }
+    .card-topo-amarelo { border-top: 6px solid var(--secundaria); }
+
+    .btn-primario { background-color: var(--primaria); color: white; border: none; box-shadow: 0 4px 15px rgba(249, 115, 22, 0.25); font-weight: 700; padding: 12px 24px; border-radius: 12px; transition: all 0.2s; }
+    .btn-primario:hover { background-color: var(--primaria-hover); color: white; transform: translateY(-3px); box-shadow: 0 6px 20px rgba(249, 115, 22, 0.35); }
+
+    .escondido { display: none !important; }
+
+    .relogio-teste { font-size: 20px !important; font-weight: 800; color: white; background: var(--marrom-suave); padding: 10px 35px; border-radius: 50px; display: inline-block; box-shadow: 0 6px 15px rgba(0,0,0,0.15); letter-spacing: 2px; }
+    .progress { background-color: #E2E8F0; border: none; height: 14px; border-radius: 10px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); }
+    .progress-bar { background: linear-gradient(90deg, var(--secundaria), var(--primaria)); transition: width 0.5s ease; border-radius: 10px; }
+
+    .input-box-destaque { background-color: #F8FAFC; border: 2px solid #CBD5E1; font-weight: 700; color: var(--marrom-suave); transition: all 0.2s; border-radius: 10px; font-size: var(--fonte-padrao); }
+    .input-box-destaque:focus { outline: none; border-color: var(--primaria); box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.15); background-color: white; }
+
+    .estudo-caso-box { background-color: #FFFBEB; border-left: 5px solid var(--secundaria); padding: 20px; border-radius: 12px; color: var(--marrom-suave); margin-bottom: 24px; font-style: italic; }
+
+    .noselect { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
+
+    p.fw-bold.text-dark,
+    .preview-questao p.fw-bold,
+    .estudo-caso-box,
+    .card-body .p-3.border.rounded {
+      white-space: pre-wrap !important;
+    }
+  
+    /* ======================================================= */
+    /* AVATAR INTERATIVO (DUDA & ÍCARO)                        */
+    /* ======================================================= */
+    .avatar-selector-card {
+      background: #FFFFFF;
+      border: 1px solid var(--cinza-borda);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.03);
+    }
+    .avatar-opt-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px 6px 6px;
+      border-radius: 50px;
+      border: 2px solid #E2E8F0;
+      background: #F8FAFC;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 700;
+      color: var(--cinza-texto);
+    }
+    .avatar-opt-btn img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #FFFFFF;
+    }
+    .avatar-opt-btn.ativo {
+      border-color: var(--primaria);
+      background: #FFF7ED;
+      color: var(--marrom-suave);
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.2);
+    }
+
+    #assistenteAvatarBox {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 1055;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      max-width: 330px;
+      pointer-events: none;
+    }
+    #assistenteAvatarBox > * { pointer-events: auto; }
+
+    .avatar-balao {
+      background: #FFFFFF;
+      border: 2px solid var(--secundaria);
+      border-radius: 18px 18px 4px 18px;
+      padding: 14px 16px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      color: var(--cinza-texto);
+      font-size: 14px !important;
+      line-height: 1.45;
+      position: relative;
+      animation: balaoEntrar 0.28s ease-out;
+    }
+    .avatar-balao-topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 12.5px !important;
+      font-weight: 800;
+      color: var(--primaria);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .avatar-balao-fechar {
+      background: transparent;
+      border: none;
+      color: #94A3B8;
+      font-size: 15px !important;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+    .avatar-balao-fechar:hover { color: var(--perigo); }
+
+    .avatar-acoes-balao {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-avatar-dica {
+      background: linear-gradient(135deg, var(--secundaria), var(--primaria));
+      color: #FFFFFF;
+      border: none;
+      border-radius: 50px;
+      padding: 6px 14px;
+      font-size: 13px !important;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(249, 115, 22, 0.25);
+      transition: transform 0.15s ease;
+    }
+    .btn-avatar-dica:hover { transform: translateY(-1px); }
+    
+    .btn-avatar-secundario {
+      background: #F8FAFC;
+      color: #475569;
+      border: 1px solid #CBD5E1;
+      border-radius: 50px;
+      padding: 5px 12px;
+      font-size: 12.5px !important;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-avatar-secundario:hover {
+      background: #FFF7ED;
+      border-color: var(--primaria);
+      color: var(--marrom-suave);
+    }
+    .avatar-rodape-tempo {
+      margin-top: 10px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: #ECFDF5;
+      border: 1px dashed #10B981;
+      color: #047857;
+      font-size: 12.5px !important;
+      font-weight: 700;
+    }
+
+    .btn-avatar-dica:disabled { background: #CBD5E1; color: #64748B; box-shadow: none; cursor: not-allowed; }
+
+    .avatar-personagem-wrap {
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      animation: avatarFlutuar 3.2s ease-in-out infinite;
+    }
+    .avatar-personagem-wrap.pulando {
+      animation: avatarPulo 0.55s ease;
+    }
+    .avatar-foto-circulo {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--primaria);
+      box-shadow: 0 10px 24px rgba(249, 115, 22, 0.32);
+      background: #FFFBEB;
+      display: block;
+    }
+    .avatar-badge-nome {
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--marrom-suave);
+      color: #FFFFFF;
+      font-size: 11px !important;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 50px;
+      white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+    }
+    .avatar-notificacao {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--sucesso);
+      color: #FFFFFF;
+      font-size: 12px !important;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    
+    .destaque-foco-avatar {
+      box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.35) !important;
+      border-color: var(--primaria) !important;
+      animation: pulsoFocoAvatar 1.1s ease-in-out 2;
+    }
+    @keyframes pulsoFocoAvatar {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.25); }
+      50% { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.55); }
+    }
+
+    .opcao-eliminada-avatar {
+      opacity: 0.42;
+      text-decoration: line-through;
+      background-color: #F1F5F9 !important;
+      pointer-events: none;
+    }
+
+    @keyframes avatarFlutuar {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes avatarPulo {
+      0% { transform: scale(1) translateY(0); }
+      35% { transform: scale(1.08) translateY(-10px); }
+      70% { transform: scale(0.97) translateY(0); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    @keyframes balaoEntrar {
+      from { opacity: 0; transform: translateY(8px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @media (max-width: 576px) {
+      #assistenteAvatarBox { right: 12px; bottom: 12px; max-width: 280px; }
+      .avatar-foto-circulo { width: 68px; height: 68px; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- TELA DE LOGIN DO ALUNO -->
+  <div id="telaLogin" class="card-3d card-topo-laranja mx-auto shadow" style="max-width: 450px; margin-top: 12vh;">
+    <div class="text-center mb-4">
+      <div class="mb-3"><i class="fas fa-user-astronaut" style="font-size: 45px; color: var(--primaria);"></i></div>
+      <h2 class="titulo-grande fw-bold mb-1" style="color: var(--marrom-suave);">Portal de Atividades do Aluno</h2>
+      <p class="text-muted">Digite sua Matrícula para acessar suas Atividades</p>
+    </div>
+    <div class="mb-4">
+      <label class="form-label fw-bold" style="color: var(--cinza-texto);">Nº da Matrícula:</label>
+      <div class="input-group">
+        <span class="input-group-text bg-light border-end-0"><i class="fas fa-id-card text-muted"></i></span>
+        <input type="text" id="inputMatricula" class="form-control border-start-0" placeholder="Digite sua matrícula..." onkeypress="if(event.key === 'Enter') fazerLoginAluno()">
+      </div>
+    </div>
+    <button class="btn btn-primario w-100" onclick="fazerLoginAluno()" id="btnLogin">Acessar Portal <i class="fas fa-rocket ms-2"></i></button>
+  </div>
+
+  <!-- TELA DASHBOARD -->
+  <div id="telaDashboard" class="container py-4 escondido" style="max-width: 1200px;">
+    <div class="d-flex justify-content-between align-items-center mb-4 card-3d card-topo-amarelo py-4 flex-wrap gap-3" style="background: linear-gradient(to right, #ffffff, #FFFBEB);">
+      <div class="d-flex align-items-center gap-4">
+        <div class="bg-white shadow-sm p-3 rounded-circle text-center border" style="width: 60px; height: 60px; line-height: 25px;">
+          <i class="fas fa-gamepad fs-4" style="color: var(--primaria);"></i>
+        </div>
+        <div>
+          <h2 class="titulo-grande mb-1 fw-bold text-dark" id="textoSaudacao">Olá!</h2>
+          <span class="text-muted">🔥 Você aprendeu. Agora é hora de mostrar! Confie no seu conhecimento, faça com atenção e dê o seu melhor.</span>
+        </div>
+      </div>
+      <div class="d-flex gap-2 flex-shrink-0">
+        <button class="btn btn-outline-primary fw-bold shadow-sm rounded-pill px-4 py-2" onclick="carregarAtividadesPendentes()"><i class="fas fa-sync-alt me-2"></i> Atualizar Painel</button>
+        <button class="btn btn-outline-danger fw-bold shadow-sm rounded-pill px-4 py-2" onclick="sair()"><i class="fas fa-power-off me-2"></i> Sair</button>
+      </div>
+    </div>
+
+    
+    <!-- SELETOR DE AVATAR (DUDA OU ÍCARO) -->
+    <div class="avatar-selector-card">
+      <div class="d-flex align-items-center gap-2">
+        <i class="fas fa-sparkles" style="color: var(--primaria);"></i>
+        <div>
+          <div class="fw-bold text-dark" style="font-size: 14.5px !important;">Escolha quem vai te acompanhar nas atividades:</div>
+          <div class="small text-muted" style="font-size: 12.5px !important;">Seu(sua) assistente dá dicas sem entregar a resposta e avisa sobre o tempo.</div>
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="button" id="btnEscolherDuda" class="avatar-opt-btn" onclick="selecionarAvatar('duda')">
+          <img src="duda.jpg" alt="Duda"> <span>Duda</span>
+        </button>
+        <button type="button" id="btnEscolherIcaro" class="avatar-opt-btn" onclick="selecionarAvatar('icaro')">
+          <img src="icaro.jpg" alt="Ícaro"> <span>Ícaro</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card-3d mb-4" style="border-top: none;" id="sessaoEmAndamento">
+      <h4 class="mb-4 fw-bold" style="color: var(--marrom-suave);"><i class="fas fa-play-circle me-2" style="color: var(--secundaria);"></i> Continue de onde parou</h4>
+      <div id="listaEmAndamento" class="row g-4"></div>
+    </div>
+
+    <div class="card-3d mb-4" style="border-top: none;" id="sessaoPendentes">
+      <h4 class="mb-4 fw-bold" style="color: var(--marrom-suave);"><i class="fas fa-clipboard-list me-2" style="color: var(--primaria);"></i> Novas Atividades Pendentes</h4>
+      <div id="listaPendentes" class="row g-4"></div>
+    </div>
+
+    <div class="card-3d mb-4" style="border-top: none; background-color: #F8FAFC;" id="sessaoBloqueadas">
+      <h4 class="mb-4 fw-bold text-muted"><i class="fas fa-lock me-2"></i> Próximas Atividades (Bloqueadas)</h4>
+      <div id="listaBloqueadas" class="row g-4"></div>
+    </div>
+
+    <div class="card-3d" style="border-top: none; background-color: #F8FAFC;" id="sessaoConcluidas">
+      <h4 class="mb-4 fw-bold text-dark"><i class="fas fa-award me-2" style="color: var(--sucesso);"></i> Atividades Finalizadas</h4>
+      <div id="listaConcluidas" class="row g-4"></div>
+    </div>
+  </div>
+
+  <!-- TELA DE INSTRUÇÕES -->
+  <div id="telaInstrucoes" class="container py-5 escondido" style="max-width: 1000px;">
+    <div class="card-3d card-topo-laranja text-center p-5">
+      <i class="fas fa-bullhorn mb-3" style="font-size: 45px; color: var(--secundaria);"></i>
+      <h2 class="titulo-grande fw-bold mb-4 text-dark" id="infoTituloProva">Título da Prova</h2>
+
+      <div class="text-start mb-4 p-4 rounded shadow-sm" style="background-color: #FFFBEB; border: 1px solid var(--secundaria);">
+        <h5 class="fw-bold text-danger mb-3"><i class="fas fa-exclamation-triangle me-2"></i> ATENÇÃO!</h5>
+        <p class="fw-bold text-dark mb-4">Antes de iniciar, leia as orientações:</p>
+        <ul class="list-unstyled text-dark mb-4" style="line-height: 1.7;">
+          <li class="mb-2">⏱️ <strong>Tempo:</strong> cada questão possui um tempo mínimo. Você pode ultrapassá-lo, mas não poderá avançar antes do término.</li>
+          <li class="mb-2">🚫 <strong>Não copie e cole:</strong> as respostas devem ser elaboradas pelo próprio aluno.</li>
+          <li class="mb-2">📚 <strong>Material:</strong> utilize sua apostila como apoio. Caso não tenha recebido, procure a Secretaria.</li>
+          <li class="mb-2">📵 <strong>Celular e outras fontes:</strong> não é aconselhável utilizá-los para responder à atividade.</li>
+          <li class="mb-2">💾 <strong>Salve sua atividade:</strong> se não concluir durante a aula, salve antes de sair para continuar posteriormente.</li>
+          <li class="mb-2">👨‍🏫 <strong>Dúvidas:</strong> chame o(a) professor(a) em sala para receber orientação.</li>
+        </ul>
+        <div class="p-3 text-center rounded fw-bold shadow-sm" style="background-color: #ECFDF5; color: #047857; border: 1px dashed #10B981;">
+          Boa atividade! Faça com atenção e confiança no que você aprendeu.
+        </div>
+      </div>
+
+      <h5 class="mb-4">Total de Questões: <strong id="infoQtdQuestoes" style="color: var(--primaria);">0</strong></h5>
+      <div class="d-flex justify-content-center gap-3">
+        <button class="btn btn-secondary rounded-pill px-4" onclick="alternarTela('telaDashboard')"><i class="fas fa-arrow-left me-2"></i> Voltar</button>
+        <button class="btn btn-primario rounded-pill px-5" onclick="prepararExecucao()"><i class="fas fa-flag-checkered me-2"></i> Estou Ciente, Começar!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA DE EXECUÇÃO -->
+  <div id="telaExecucaoProva" class="container py-4 escondido noselect" style="max-width: 1100px;">
+    <div class="d-flex justify-content-between align-items-center mb-4 bg-white p-3 rounded-pill shadow-sm border">
+      <div class="ms-3 fw-bold text-dark"><i class="fas fa-book-open me-2" style="color: var(--primaria);"></i> <span id="tituloProvaExecucao">Atividade</span></div>
+      <button class="btn btn-sm btn-outline-danger fw-bold rounded-pill px-3 py-2" onclick="pausarEGuardar()">
+        <i class="fas fa-save me-1"></i> Salvar e Sair
+      </button>
+    </div>
+
+    <div class="mb-4 text-center">
+      <div class="relogio-teste mx-auto mb-4" id="relogioTeste"><i class="fas fa-stopwatch"></i> 0s</div>
+      <div class="d-flex justify-content-between align-items-end mb-2 px-2">
+        <span class="fw-bold text-secondary" id="textoProgresso">Questão 1 de X</span>
+        <span class="fw-bold" style="color: var(--primaria);" id="percentualProgresso">0%</span>
+      </div>
+      <div class="progress shadow-sm mb-4">
+        <div id="barraProgresso" class="progress-bar progress-bar-striped progress-bar-animated" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <div id="areaQuestaoAtiva" class="card-3d shadow mb-4" style="border-top-width: 6px; border-top-color: var(--secundaria); min-height: 300px;"></div>
+
+    <div class="text-center mt-4 pb-5">
+      <button id="btnAvancar" class="btn btn-secondary w-100 shadow fw-bold mb-3" disabled onclick="avancarQuestao()" style="padding: 14px; border-radius: 12px;">
+        Aguarde o tempo...
+      </button>
+    </div>
+  </div>
+
+  <!-- TELA DE CORREÇÃO (GABARITO DO ALUNO) -->
+  <div id="telaCorrecao" class="container py-4 escondido" style="max-width: 900px;">
+    <div class="d-flex justify-content-between align-items-center mb-4 bg-white p-3 rounded shadow-sm border">
+      <div class="ms-2 fw-bold text-dark fs-5"><i class="fas fa-check-double me-2" style="color: var(--sucesso);"></i> Correção Detalhada</div>
+      <button class="btn btn-sm btn-outline-secondary fw-bold rounded-pill px-3 py-2" onclick="alternarTela('telaDashboard')">
+        <i class="fas fa-arrow-left me-1"></i> Voltar ao Boletim
+      </button>
+    </div>
+
+    <div class="alert alert-info border-0 shadow-sm mb-4" style="background-color: #F0F9FF; color: #0369A1;">
+      <i class="fas fa-info-circle me-2"></i> <strong>Atenção:</strong> Nas questões discursivas e de completar frases, o sistema aceita letras maiúsculas ou minúsculas e não desconta por falta de acentuação ou pontuação. O foco é nos conceitos principais.
+    </div>
+
+    <div id="areaRelatorioCorrecao"></div>
+
+    <div class="text-center mt-4 pb-5">
+      <button class="btn btn-primario fw-bold shadow px-5 py-3 rounded-pill" onclick="alternarTela('telaDashboard')"><i class="fas fa-arrow-left me-2"></i> Voltar ao Painel Principal</button>
+    </div>
+  </div>
+
+
+  <!-- ASSISTENTE INTERATIVO FLUTUANTE (DUDA / ÍCARO) -->
+  <div id="assistenteAvatarBox" class="escondido">
+    <div id="avatarBalao" class="avatar-balao escondido">
+      <div class="avatar-balao-topo">
+        <span id="avatarBalaoNome">Duda</span>
+        <button type="button" class="avatar-balao-fechar" onclick="fecharBalaoAvatar()" title="Minimizar balão">&times;</button>
+      </div>
+      <div id="avatarBalaoTexto"></div>
+      <div id="avatarBalaoAcoes" class="avatar-acoes-balao escondido"></div>
+    </div>
+    <div id="avatarPersonagemWrap" class="avatar-personagem-wrap" onclick="clicarNoAvatar()" title="Clique para falar com seu assistente">
+      <img id="avatarFotoImg" src="duda.jpg" alt="Assistente" class="avatar-foto-circulo">
+      <span id="avatarBadgeNome" class="avatar-badge-nome">Duda</span>
+      <span id="avatarNotif" class="avatar-notificacao escondido">!</span>
+    </div>
+  </div>
+
+
+  <script>
+    const URL_API_GOOGLE = "https://script.google.com/macros/s/AKfycbz-4f_FdWBkWOOvbavYotT2-uI2p5K-E5yFLNutpb9SOmdBXpUEAoQ8WoFO5X4a7i9W/exec";
+
+    let dadosAluno = null;
+    let painelCompleto = null;
+    let cadernoAtivo = null;
+    let respostasAluno = [];
+    let tempoRestante = 0;
+    let timerIntervalo = null;
+    let ordemExibicao = [];
+    let passoAtual = 0;
+
+    function escapeHtml(txt) {
+      return String(txt || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // BLOQUEIOS ANTI-COLA E MUDANÇA DE ABA
+    document.addEventListener('copy', function(e) { if (!document.getElementById('telaExecucaoProva').classList.contains('escondido')) e.preventDefault(); });
+    document.addEventListener('cut', function(e) { if (!document.getElementById('telaExecucaoProva').classList.contains('escondido')) e.preventDefault(); });
+    document.addEventListener('paste', function(e) {
+      if (!document.getElementById('telaExecucaoProva').classList.contains('escondido')) {
+        e.preventDefault();
+        Swal.fire('Bloqueado!', 'A função de colar texto não é permitida nesta atividade.', 'error');
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && !document.getElementById('telaExecucaoProva').classList.contains('escondido')) {
+        clearInterval(timerIntervalo);
+        Swal.fire({
+          title: '⚠️ ALERTA DE FOCO!',
+          html: 'Você saiu da aba da atividade.<br><br>Como regra de segurança, <b>o tempo desta questão foi reiniciado</b>. Mantenha o foco até concluir!',
+          icon: 'error',
+          allowOutsideClick: false,
+          confirmButtonColor: 'var(--perigo)',
+          confirmButtonText: 'Estou ciente, vou focar'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            let indiceReal = window.ordemExibicao[window.passoAtual];
+            const q = cadernoAtivo.questoesOriginal[indiceReal];
+            tempoRestante = parseInt(q.tempo || 60, 10);
+            const btn = document.getElementById('btnAvancar');
+            btn.disabled = true;
+            btn.className = "btn btn-secondary w-100 shadow fw-bold mb-3";
+            atualizarRelogioHTML();
+            timerIntervalo = setInterval(tickTempo, 1000);
+          }
+        });
+      }
+    });
+
+    window.onload = function() {
+      atualizarVisualSeletorAvatar();
+      const sessaoSalva = localStorage.getItem('alunoLogado_LMS');
+      if (sessaoSalva) {
+        dadosAluno = JSON.parse(sessaoSalva);
+        montarSaudacao(dadosAluno.nome);
+        alternarTela('telaDashboard');
+        carregarAtividadesPendentes();
+      }
+    };
+
+    function alternarTela(idTela) {
+      document.querySelectorAll('.container, #telaLogin').forEach(el => el.classList.add('escondido'));
+      document.getElementById(idTela).classList.remove('escondido');
+      if (idTela !== 'telaExecucaoProva') mostrarAssistenteProva(false);
+    }
+
+    function registrarEventoAcesso(acao, keepalive) {
+      if (!dadosAluno || !dadosAluno.matricula) return;
+      fetch(URL_API_GOOGLE, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        keepalive: !!keepalive,
+        body: JSON.stringify({
+          api: 'registrarAcesso',
+          matricula: dadosAluno.matricula,
+          nome: dadosAluno.nome || "",
+          acao: acao
+        })
+      });
+    }
+
+    function sair() {
+      registrarEventoAcesso('Saiu do portal (Logout)', true);
+      dadosAluno = null;
+      localStorage.removeItem('alunoLogado_LMS');
+      document.getElementById('inputMatricula').value = "";
+      alternarTela('telaLogin');
+    }
+
+    function montarSaudacao(nome) {
+      const hora = new Date().getHours();
+      let cumprimento = "Boa noite";
+      if (hora >= 5 && hora < 12) cumprimento = "Bom dia";
+      else if (hora >= 12 && hora < 18) cumprimento = "Boa tarde";
+      document.getElementById('textoSaudacao').innerHTML = `${cumprimento}, <strong style="color: var(--primaria);">${escapeHtml(nome)}</strong>! 🚀`;
+    }
+
+    window.addEventListener('beforeunload', function() {
+      if (dadosAluno && dadosAluno.matricula) {
+        registrarEventoAcesso('Fechou o navegador / saiu no X', true);
+      }
+    });
+
+    function fazerLoginAluno() {
+      const matricula = document.getElementById('inputMatricula').value.trim();
+      if (!matricula) return;
+
+      const btn = document.getElementById('btnLogin');
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Conectando...';
+      btn.disabled = true;
+
+      fetch(`${URL_API_GOOGLE}?api=loginAluno&matricula=${encodeURIComponent(matricula)}`)
+        .then(res => res.json())
+        .then(resp => {
+          btn.innerHTML = 'Acessar Portal <i class="fas fa-rocket ms-2"></i>';
+          btn.disabled = false;
+          if (resp.sucesso) {
+            dadosAluno = { matricula: String(resp.matricula || matricula).trim(), nome: resp.nome };
+            localStorage.setItem('alunoLogado_LMS', JSON.stringify(dadosAluno));
+            registrarEventoAcesso('Fez login no portal', false);
+            montarSaudacao(resp.nome);
+            alternarTela('telaDashboard');
+            carregarAtividadesPendentes();
+          } else {
+            Swal.fire('Acesso Negado', resp.msg, 'error');
+          }
+        })
+        .catch(() => {
+          btn.innerHTML = 'Acessar Portal <i class="fas fa-rocket ms-2"></i>';
+          btn.disabled = false;
+          Swal.fire('Erro', 'Falha na rede.', 'error');
+        });
+    }
+
+    function carregarAtividadesPendentes() {
+      const containerEmAndamento = document.getElementById('listaEmAndamento');
+      const containerPendentes = document.getElementById('listaPendentes');
+      const containerConcluidas = document.getElementById('listaConcluidas');
+      const containerBloqueadas = document.getElementById('listaBloqueadas');
+
+      const spinnerHTML = '<div class="col-12 text-center text-muted py-3"><i class="fas fa-spinner fa-spin mb-2" style="font-size: 26px;"></i><br><small>Atualizando...</small></div>';
+      containerEmAndamento.innerHTML = spinnerHTML;
+      containerPendentes.innerHTML = spinnerHTML;
+      containerBloqueadas.innerHTML = spinnerHTML;
+      containerConcluidas.innerHTML = spinnerHTML;
+
+      fetch(`${URL_API_GOOGLE}?api=painelAluno&matricula=${encodeURIComponent(dadosAluno.matricula)}`)
+        .then(res => res.json())
+        .then(painel => {
+          painelCompleto = painel;
+          containerEmAndamento.innerHTML = (painel.em_andamento && painel.em_andamento.length > 0)
+            ? painel.em_andamento.map(ativ => gerarCardHTML(ativ, 'andamento')).join("")
+            : '<div class="col-12 text-center text-muted py-4 bg-white rounded border"><i class="fas fa-pause-circle mb-2 opacity-50" style="font-size: 30px;"></i><br>Nenhuma atividade pausada.</div>';
+
+          containerPendentes.innerHTML = (painel.a_fazer && painel.a_fazer.length > 0)
+            ? painel.a_fazer.map(ativ => gerarCardHTML(ativ, 'fazer')).join("")
+            : '<div class="col-12 text-center text-muted py-4 bg-white rounded border"><i class="fas fa-mug-hot mb-2 opacity-50" style="font-size: 30px;"></i><br>Nenhuma atividade pendente no momento!</div>';
+
+          containerBloqueadas.innerHTML = (painel.bloqueadas && painel.bloqueadas.length > 0)
+            ? painel.bloqueadas.map(ativ => gerarCardHTML(ativ, 'bloqueada')).join("")
+            : '<div class="col-12 text-center text-muted py-4 bg-white rounded border"><i class="fas fa-lock-open mb-2 opacity-50" style="font-size: 30px;"></i><br>Nenhuma atividade bloqueada.</div>';
+
+          containerConcluidas.innerHTML = (painel.concluidas && painel.concluidas.length > 0)
+            ? painel.concluidas.map(ativ => gerarCardHTML(ativ, 'concluida')).join("")
+            : '<div class="col-12 text-center text-muted py-4 bg-white rounded border"><i class="fas fa-medal mb-2 opacity-50" style="font-size: 30px;"></i><br>Boletim vazio. Finalize uma atividade primeiro.</div>';
+        });
+    }
+
+    function gerarCardHTML(ativ, tipo) {
+      let qtdQ = ativ.questoesOriginal ? ativ.questoesOriginal.length : 0;
+      let prazoTxt = ativ.prazo ? ativ.prazo : 'Sem prazo';
+
+      if (tipo === 'andamento') {
+        return `
+          <div class="col-md-6">
+            <div class="p-4 bg-white border rounded shadow-sm h-100" style="border-left: 5px solid var(--secundaria);">
+              <h5 class="fw-bold text-dark mb-3">${escapeHtml(ativ.titulo)}</h5>
+              <div class="mb-4 small text-muted"><i class="far fa-clock"></i> Prazo: ${escapeHtml(prazoTxt)} &nbsp;|&nbsp; <i class="fas fa-list-ol"></i> Questões: ${qtdQ}</div>
+              <button class="btn w-100 fw-bold mt-auto" style="background-color: var(--secundaria); color: var(--marrom-suave); padding: 10px;" onclick="abrirInstrucoes(${ativ.linhaPlanilha})">
+                <i class="fas fa-play me-2"></i> Continuar Atividade
+              </button>
+            </div>
+          </div>`;
+      } else if (tipo === 'fazer') {
+        return `
+          <div class="col-md-6">
+            <div class="p-4 bg-white border rounded shadow-sm h-100" style="border-left: 5px solid var(--primaria);">
+              <h5 class="fw-bold text-dark mb-3">${escapeHtml(ativ.titulo)}</h5>
+              <div class="mb-4 small text-muted"><i class="far fa-clock"></i> Prazo: ${escapeHtml(prazoTxt)} &nbsp;|&nbsp; <i class="fas fa-list-ol"></i> Questões: ${qtdQ}</div>
+              <button class="btn btn-primario w-100 fw-bold mt-auto py-2" onclick="abrirInstrucoes(${ativ.linhaPlanilha})">
+                <i class="fas fa-pen me-2"></i> Iniciar Agora
+              </button>
+            </div>
+          </div>`;
+      } else if (tipo === 'bloqueada') {
+        return `
+          <div class="col-md-6">
+            <div class="p-4 bg-light border rounded shadow-sm h-100" style="border-left: 5px solid #94A3B8; opacity: 0.85;">
+              <h5 class="fw-bold text-muted mb-3"><i class="fas fa-lock me-2"></i> ${escapeHtml(ativ.titulo)}</h5>
+              <div class="mb-4 small text-muted"><i class="far fa-clock"></i> Prazo: ${escapeHtml(prazoTxt)} &nbsp;|&nbsp; <i class="fas fa-list-ol"></i> Questões: ${qtdQ}</div>
+              <button class="btn btn-secondary w-100 fw-bold mt-auto py-2" disabled>
+                <i class="fas fa-lock me-2"></i> Aguardando Liberação
+              </button>
+            </div>
+          </div>`;
+      } else {
+        let notaExibicao = 'Aguardando';
+        if (ativ.nota) {
+          let notaStr = String(ativ.nota);
+          if (notaStr.includes("|")) {
+            let proporcao = notaStr.split("|")[1];
+            let acertos = parseFloat(proporcao.split("/")[0]);
+            let totalQuestoes = parseFloat(proporcao.split("/")[1]);
+            let percentual = totalQuestoes > 0 ? Math.round((acertos / totalQuestoes) * 100) : 0;
+            notaExibicao = percentual + "% de Aproveitamento";
+          } else if (notaStr.includes("%")) {
+            notaExibicao = notaStr.split("(")[0].trim();
+          } else {
+            notaExibicao = notaStr;
+          }
+        }
+        return `
+          <div class="col-md-6">
+            <div class="p-4 bg-white border rounded shadow-sm h-100 d-flex flex-column" style="border-left: 5px solid var(--sucesso);">
+              <h5 class="fw-bold text-dark mb-3">${escapeHtml(ativ.titulo)}</h5>
+              <div class="p-3 text-center rounded fw-bold mb-3" style="background-color: #ECFDF5; color: #047857; border: 1px dashed #10B981;">Desempenho: ${escapeHtml(notaExibicao)}</div>
+              <button class="btn btn-outline-success w-100 fw-bold mt-auto py-2" onclick="abrirCorrecao(${ativ.linhaPlanilha})">
+                <i class="fas fa-search-plus me-2"></i> Ver Correção e Gabaritos
+              </button>
+            </div>
+          </div>`;
+      }
+    }
+
+    function abrirInstrucoes(linhaPlanilha) {
+      let pendentes = [...(painelCompleto.a_fazer || []), ...(painelCompleto.em_andamento || [])];
+      cadernoAtivo = pendentes.find(p => p.linhaPlanilha === linhaPlanilha);
+      if (!cadernoAtivo || !cadernoAtivo.questoesOriginal || cadernoAtivo.questoesOriginal.length === 0) {
+        Swal.fire('Atenção', 'Questões indisponíveis.', 'warning');
+        return;
+      }
+      registrarEventoAcesso('Acessou a atividade: ' + cadernoAtivo.titulo, false);
+      document.getElementById('infoTituloProva').innerText = cadernoAtivo.titulo;
+      document.getElementById('infoQtdQuestoes').innerText = cadernoAtivo.questoesOriginal.length;
+      document.getElementById('tituloProvaExecucao').innerText = cadernoAtivo.titulo;
+      alternarTela('telaInstrucoes');
+    }
+
+    function eRespostaVazia(resp) {
+      if (resp === null || resp === undefined || resp === "" || resp === "null" || resp === "undefined") return true;
+      if (typeof resp === 'string') {
+        let limpo = resp.replace(/,/g, '').trim();
+        if (limpo === "" || limpo === "null" || limpo === "undefined") return true;
+      }
+      return false;
+    }
+
+    function prepararExecucao() {
+      fetch(URL_API_GOOGLE, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          api: 'salvarProgresso',
+          matricula: dadosAluno.matricula,
+          idCaderno: cadernoAtivo.idCaderno,
+          linhaPlanilha: cadernoAtivo.linhaPlanilha,
+          respostas: cadernoAtivo.respostasSalvas || [],
+          tempoRestante: 0
+        })
+      });
+
+      let totalQuestoes = cadernoAtivo.questoesOriginal.length;
+      respostasAluno = new Array(totalQuestoes).fill(null);
+
+      if (cadernoAtivo.respostasSalvas && Array.isArray(cadernoAtivo.respostasSalvas)) {
+        for (let i = 0; i < Math.min(cadernoAtivo.respostasSalvas.length, totalQuestoes); i++) {
+          let r = cadernoAtivo.respostasSalvas[i];
+          if (!eRespostaVazia(r)) respostasAluno[i] = r;
+        }
+      }
+
+      window.ordemExibicao = [];
+      for (let i = 0; i < totalQuestoes; i++) {
+        if (eRespostaVazia(respostasAluno[i])) window.ordemExibicao.push(i);
+      }
+      if (window.ordemExibicao.length === 0) {
+        for (let i = 0; i < totalQuestoes; i++) window.ordemExibicao.push(i);
+      }
+      if (cadernoAtivo.embaralhar) {
+        window.ordemExibicao.sort(() => Math.random() - 0.5);
+      }
+
+      window.passoAtual = 0;
+      alternarTela('telaExecucaoProva');
+      renderizarQuestao();
+    }
+
+    function renderizarQuestao() {
+      if (window.passoAtual >= window.ordemExibicao.length) {
+        finalizarEEnviarProva();
+        return;
+      }
+
+      let indiceReal = window.ordemExibicao[window.passoAtual];
+      const q = cadernoAtivo.questoesOriginal[indiceReal];
+      tempoRestante = parseInt(q.tempo || 60, 10);
+
+      let totalQuestoes = cadernoAtivo.questoesOriginal.length;
+      let jaRespondidas = respostasAluno.filter(r => !eRespostaVazia(r)).length;
+      let numAtualExibicao = Math.min(jaRespondidas + 1, totalQuestoes);
+      let pct = Math.round((jaRespondidas / totalQuestoes) * 100);
+
+      document.getElementById('textoProgresso').innerText = 'Questão ' + numAtualExibicao + ' de ' + totalQuestoes;
+      document.getElementById('percentualProgresso').innerText = pct + '%';
+      document.getElementById('barraProgresso').style.width = pct + '%';
+
+      let html = '<div class="p-4">';
+      if (q.midia) {
+        if (q.midia.includes('youtube.com') || q.midia.includes('youtu.be')) {
+          let vid = q.midia.includes('v=') ? q.midia.split('v=')[1].split('&')[0] : q.midia.split('youtu.be/')[1].split('?')[0];
+          html += `<div class="text-center mb-4"><iframe width="100%" height="315" src="https://www.youtube.com/embed/${vid}" frameborder="0" allowfullscreen class="rounded border shadow-sm"></iframe></div>`;
+        } else {
+          html += `<div class="text-center mb-4"><img src="${q.midia}" class="img-fluid rounded border shadow-sm" style="max-height: 350px;"></div>`;
+        }
+      }
+
+      if (q.tipo === "estudo_caso") html += '<div class="estudo-caso-box shadow-sm">' + escapeHtml(q.contexto || "").replace(/\n/g, '<br>') + '</div>';
+
+      if (q.tipo === "lacunas") {
+        let enunciadoFmt = escapeHtml(q.enunciado || "").replace(/_{3,}/g, '<input type="text" class="form-control d-inline-block in-teste text-center input-box-destaque mx-1 shadow-sm" style="width:130px; height:36px;" oninput="verificarPreenchimento()">');
+        html += '<p class="fw-bold mb-4 text-dark">' + enunciadoFmt + '</p>';
+      } else if (q.tipo !== "assercao_razao") {
+        html += '<p class="fw-bold mb-4 text-dark" style="line-height: 1.5;">' + escapeHtml(q.enunciado || "") + '</p>';
+      }
+
+      if (q.tipo === "multipla_escolha") {
+        ['A', 'B', 'C', 'D', 'E'].forEach(l => {
+          if (q.opcoes && q.opcoes[l]) {
+            html += `<div class="d-flex align-items-center mb-3 p-3 bg-light rounded border"><input class="form-check-input m-0 me-3 flex-shrink-0" type="radio" name="respProva" value="${l}" id="opt_${l}" onclick="verificarPreenchimento()"><label class="form-check-label text-dark w-100 mb-0" for="opt_${l}" style="cursor:pointer;"><strong>${l})</strong> ${escapeHtml(q.opcoes[l])}</label></div>`;
+          }
+        });
+      } else if (q.tipo === "certo_errado") {
+        html += `<div class="d-flex gap-4 mb-3"><div class="form-check p-3 bg-light rounded border w-50 text-center"><input class="form-check-input float-none ms-0 me-2" type="radio" name="respProva" value="Certo" id="opt_C" onclick="verificarPreenchimento()"><label class="form-check-label fw-bold text-success w-100" for="opt_C" style="cursor:pointer;">CERTO</label></div><div class="form-check p-3 bg-light rounded border w-50 text-center"><input class="form-check-input float-none ms-0 me-2" type="radio" name="respProva" value="Errado" id="opt_E" onclick="verificarPreenchimento()"><label class="form-check-label fw-bold text-danger w-100" for="opt_E" style="cursor:pointer;">ERRADO</label></div></div>`;
+      } else if (q.tipo === "assercao_razao") {
+        html += `<div class="bg-light p-4 rounded mb-4 border shadow-sm"><p class="mb-2 fw-bold">I. ${escapeHtml(q.assercao)}</p><div class="text-danger fw-bold my-3 text-center"><i class="fas fa-link"></i> PORQUE</div><p class="mb-0 fw-bold">II. ${escapeHtml(q.razao)}</p></div>`;
+        [
+          { v: "I", t: "I. A afirmação I é verdadeira, e a II é verdadeira, e a II justifica a I." },
+          { v: "II", t: "II. A afirmação I é verdadeira, e a II é verdadeira, mas a II não justifica a I." },
+          { v: "III", t: "III. A afirmação I é verdadeira, e a II é falsa." },
+          { v: "IV", t: "IV. A afirmação I é falsa, e a II é verdadeira." },
+          { v: "V", t: "V. A afirmação I é falsa, e a II é falsa." }
+        ].forEach(op => {
+          html += `<div class="form-check mb-3 p-3 rounded bg-light border"><input class="form-check-input ms-1 me-3 mt-1" type="radio" name="respProva" value="${op.v}" id="ass_${op.v}" onclick="verificarPreenchimento()"><label class="form-check-label" for="ass_${op.v}" style="cursor:pointer;">${op.t}</label></div>`;
+        });
+      } else if (q.tipo === "associacao") {
+        html += `<div class="row g-4"><div class="col-sm-5 border-end pe-4"><h6 class="text-muted fw-bold text-center mb-3">Coluna A</h6>`;
+        (q.colunaA || []).forEach((item, idx) => { html += `<div class="mb-3 text-dark p-3 bg-light rounded border shadow-sm"><strong>${idx + 1}.</strong> ${escapeHtml(item)}</div>`; });
+        html += `</div><div class="col-sm-7 ps-4"><h6 class="text-muted fw-bold text-center mb-3">Coluna B</h6>`;
+        (q.colunaB || []).forEach(item => {
+          let dItem = (q.b_is_img && String(item).startsWith('http')) ? `<img src="${item}" class="rounded border" style="max-height:60px;">` : `<span class="fw-bold">${escapeHtml(item)}</span>`;
+          html += `<div class="d-flex align-items-center mb-3 bg-white p-2 rounded border shadow-sm"><input type="text" class="form-control text-center in-teste input-box-destaque me-3 p-0" style="width:40px; height:40px;" oninput="verificarPreenchimento()">${dItem}</div>`;
+        });
+        html += `</div></div>`;
+      } else if (q.tipo === "ordenacao") {
+        (q.lista || []).forEach(item => {
+          html += `<div class="d-flex align-items-center mb-3 bg-light p-3 rounded border shadow-sm"><div style="width: 85%;" class="ps-2 fw-bold text-dark">${escapeHtml(item)}</div><div style="width: 15%;" class="text-end pe-2"><input type="text" class="form-control text-center in-teste input-box-destaque d-inline p-0" style="width:40px; height:40px;" oninput="verificarPreenchimento()"></div></div>`;
+        });
+      } else if (q.tipo === "verdadeiro_falso_mult") {
+        (q.lista || []).forEach(item => {
+          html += `<div class="d-flex align-items-center mb-3 bg-light p-3 rounded border shadow-sm"><input type="text" class="form-control text-center in-teste input-box-destaque me-4 p-0 text-uppercase" style="width:40px; height:40px; font-weight:800;" maxlength="1" oninput="verificarPreenchimento()"><span class="fw-bold text-dark">${escapeHtml(item)}</span></div>`;
+        });
+      } else if (q.tipo !== "lacunas") {
+        html += `<textarea class="form-control in-teste p-3 shadow-sm" style="border: 2px solid var(--primaria); font-weight: 600; background-color: #FFFBEB; border-radius: 12px;" rows="6" placeholder="Digite sua resposta com as próprias palavras aqui..." oninput="verificarPreenchimento()"></textarea>`;
+      }
+
+      document.getElementById('areaQuestaoAtiva').innerHTML = html + '</div>';
+
+      const btn = document.getElementById('btnAvancar');
+      btn.disabled = true;
+      btn.className = "btn btn-secondary w-100 mb-3 shadow fw-bold";
+      btn.style.backgroundColor = "";
+      atualizarRelogioHTML();
+
+      clearInterval(timerIntervalo);
+      reiniciarAvatarParaQuestao(q, tempoRestante, window.passoAtual, window.ordemExibicao.length);
+      timerIntervalo = setInterval(tickTempo, 1000);
+      verificarPreenchimento();
+    }
+
+    function atualizarRelogioHTML() {
+      document.getElementById('relogioTeste').innerHTML = `<i class="fas fa-stopwatch"></i> ${tempoRestante > 0 ? tempoRestante + 's' : '0s'}`;
+      document.getElementById('btnAvancar').innerHTML = `Aguarde... <span class="badge bg-white text-secondary ms-2">${tempoRestante > 0 ? tempoRestante + 's' : '0s'}</span>`;
+    }
+
+    function tickTempo() {
+      tempoRestante--;
+      atualizarRelogioHTML();
+      verificarEventosTempoAvatar(tempoRestante);
+      if (tempoRestante <= 0) {
+        clearInterval(timerIntervalo);
+        verificarPreenchimento();
+      }
+    }
+
+    function verificarPreenchimento() {
+      const radiosCheck = document.querySelectorAll('#areaQuestaoAtiva input[type="radio"]:checked');
+      const inputsCheck = document.querySelectorAll('#areaQuestaoAtiva input[type="text"], #areaQuestaoAtiva textarea');
+      let preenchidosAgora = radiosCheck.length;
+      inputsCheck.forEach(inp => { if (inp.value.trim() !== '') preenchidosAgora++; });
+      if (preenchidosAgora > 0) estadoAvatarQuestao.interagiuNaQuestao = true;
+      if (preenchidosAgora !== estadoAvatarQuestao.ultimoTotalPreenchido) {
+        estadoAvatarQuestao.ultimoTotalPreenchido = preenchidosAgora;
+        estadoAvatarQuestao.ultimoEventoInteracao = Date.now();
+      }
+      if (tempoRestante > 0) return;
+      let respondeu = false;
+      const radios = document.querySelectorAll('#areaQuestaoAtiva input[type="radio"]:checked');
+      const inputs = document.querySelectorAll('#areaQuestaoAtiva input[type="text"], #areaQuestaoAtiva textarea');
+      if (radios.length > 0) respondeu = true;
+      if (inputs.length > 0) {
+        let allFilled = true;
+        inputs.forEach(inp => { if (inp.value.trim() === '') allFilled = false; });
+        if (allFilled) respondeu = true;
+      }
+
+      let eUltima = (window.passoAtual === window.ordemExibicao.length - 1);
+      const btn = document.getElementById('btnAvancar');
+      if (respondeu || (radios.length === 0 && inputs.length === 0)) {
+        btn.disabled = false;
+        btn.style.backgroundColor = "var(--sucesso)";
+        btn.style.color = "white";
+        btn.innerHTML = eUltima ? 'Finalizar Atividade <i class="fas fa-flag-checkered ms-2"></i>' : 'Confirmar e Avançar <i class="fas fa-arrow-right ms-2"></i>';
+      } else {
+        btn.disabled = true;
+        btn.style.backgroundColor = "#6c757d";
+        btn.innerHTML = '<i class="fas fa-pen me-2"></i> Responda para avançar';
+      }
+    }
+
+    function capturarRespostaAtual() {
+      if (window.passoAtual >= window.ordemExibicao.length) return;
+      let indiceReal = window.ordemExibicao[window.passoAtual];
+      const q = cadernoAtivo.questoesOriginal[indiceReal];
+
+      if (["multipla_escolha", "certo_errado", "assercao_razao"].includes(q.tipo)) {
+        const rad = document.querySelector('input[name="respProva"]:checked');
+        if (rad) respostasAluno[indiceReal] = rad.value;
+      } else {
+        const inputs = document.querySelectorAll('.in-teste');
+        if (inputs.length > 0) {
+          let vals = [];
+          inputs.forEach(i => vals.push(q.tipo === "verdadeiro_falso_mult" ? i.value.trim().toUpperCase() : i.value.trim()));
+          let textoResp = vals.join(", ");
+          if (!eRespostaVazia(textoResp)) respostasAluno[indiceReal] = textoResp;
+        }
+      }
+    }
+
+    function avancarQuestao() {
+      capturarRespostaAtual();
+      window.passoAtual++;
+      if (window.passoAtual >= window.ordemExibicao.length) finalizarEEnviarProva();
+      else renderizarQuestao();
+    }
+
+    function pausarEGuardar() {
+      Swal.fire({
+        title: 'Salvar e Sair?',
+        text: 'Seu progresso será salvo. Você poderá continuar de onde parou na próxima aula.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: 'var(--primaria)',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Sim, salvar progresso',
+        cancelButtonText: 'Cancelar'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          clearInterval(timerIntervalo);
+          capturarRespostaAtual();
+          Swal.fire({ title: 'Salvando no servidor...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+          fetch(URL_API_GOOGLE, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              api: 'salvarProgresso',
+              matricula: dadosAluno.matricula,
+              idCaderno: cadernoAtivo.idCaderno,
+              linhaPlanilha: cadernoAtivo.linhaPlanilha,
+              respostas: respostasAluno,
+              tempoRestante: tempoRestante
+            })
+          })
+          .then(res => res.json())
+          .then(() => {
+            Swal.fire('Salvo!', 'Você já pode sair. Suas respostas estão seguras.', 'success').then(() => {
+              alternarTela('telaDashboard');
+              carregarAtividadesPendentes();
+            });
+          })
+          .catch(() => Swal.fire('Erro', 'Falha ao salvar progresso. Tente novamente.', 'error'));
+        }
+      });
+    }
+
+    // =========================================================================
+    // MOTOR INTELIGENTE DE CORREÇÃO v2 (IDÊNTICO AO BACKEND E AO ELABORADOR)
+    // =========================================================================
+    // ==========================================================
+// MOTOR INTELIGENTE DE CORREÇÃO v2 (UNIFICADO)
+// Ignora maiúsculas/minúsculas, acentos, pontuação, hífens,
+// artigos iniciais em lacunas, plurais, conjugações e pequenos
+// erros de digitação. Suporta sinônimos com "/" e múltiplos
+// critérios com "," ou ";".
+// ==========================================================
+function normalizarTextoLMS(texto) {
+  return String(texto || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function extrairRadicalLMS(palavra) {
+  if (!palavra || palavra.length <= 4) return palavra || "";
+  var sufixos = [
+    "amento", "imento", "idades", "idade", "mente", "encia", "ancia",
+    "adores", "adoras", "ativos", "ativas", "acoes", "icoes", "entes",
+    "ador", "adora", "ativo", "ativa", "acao", "icao", "ente",
+    "ando", "endo", "indo", "ados", "adas", "ivos", "ivas",
+    "amos", "emos", "imos", "aram", "eram", "iram", "avam",
+    "ado", "ada", "ivo", "iva", "ava", "iam", "oes", "aes", "ais", "eis", "ois",
+    "ar", "er", "ir", "ou", "eu", "iu", "am", "em", "os", "as", "is", "es",
+    "o", "a", "e", "s"
+  ];
+  for (var i = 0; i < sufixos.length; i++) {
+    var suf = sufixos[i];
+    if (palavra.length - suf.length >= 4 && palavra.slice(-suf.length) === suf) {
+      return palavra.slice(0, palavra.length - suf.length);
+    }
+  }
+  return palavra;
+}
+
+function distanciaLevenshteinLMS(a, b) {
+  var m = a.length, n = b.length;
+  if (Math.abs(m - n) > 2) return 99;
+  var dp = [];
+  for (var i = 0; i <= m; i++) dp[i] = [i];
+  for (var j = 0; j <= n; j++) dp[0][j] = j;
+  for (var i = 1; i <= m; i++) {
+    for (var j = 1; j <= n; j++) {
+      var custo = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + custo);
+    }
+  }
+  return dp[m][n];
+}
+
+function palavraBateLMS(alvo, palAluno) {
+  if (!alvo || !palAluno) return false;
+  if (alvo === palAluno) return true;
+
+  // Palavras curtas (<= 4 letras): aceita igualdade exata ou plural simples (evita falsos positivos)
+  if (alvo.length <= 4) {
+    if (palAluno === alvo + "s" || palAluno === alvo + "es") return true;
+    if (alvo === palAluno + "s" || alvo === palAluno + "es") return true;
+    if (alvo.length === 4 && palAluno.length === 4 && distanciaLevenshteinLMS(alvo, palAluno) <= 1 && alvo[0] === palAluno[0]) {
+      return true;
+    }
+    return false;
+  }
+
+  if (palAluno.indexOf(alvo) !== -1) return true;
+  if (palAluno.length >= 5 && alvo.indexOf(palAluno) !== -1 && Math.abs(alvo.length - palAluno.length) <= 2) return true;
+
+  var radAlvo = extrairRadicalLMS(alvo);
+  var radAluno = extrairRadicalLMS(palAluno);
+  if (radAlvo.length >= 4 && radAluno.length >= 4) {
+    if (radAlvo === radAluno) return true;
+    if (radAlvo.length >= 5 && (radAluno.indexOf(radAlvo) === 0 || radAlvo.indexOf(radAluno) === 0) && Math.abs(radAlvo.length - radAluno.length) <= 2) {
+      return true;
+    }
+  }
+
+  if (palAluno.length >= 5) {
+    var tol = alvo.length >= 8 ? 2 : 1;
+    if (distanciaLevenshteinLMS(alvo, palAluno) <= tol) return true;
+  }
+
+  return false;
+}
+
+function sinonimoBateLMS(sinonimo, textoAlunoNorm, palavrasAluno) {
+  var sinNorm = normalizarTextoLMS(sinonimo);
+  if (!sinNorm) return false;
+
+  // Frase inteira com limite de palavra
+  var paddedTexto = " " + textoAlunoNorm + " ";
+  if (paddedTexto.indexOf(" " + sinNorm + " ") !== -1) return true;
+
+  // Termos compostos / hifenizados (ex: "e-mail" vs "email", "bem-estar" vs "bemestar")
+  if (sinNorm.indexOf(" ") !== -1) {
+    var sinCompacto = sinNorm.replace(/\s+/g, "");
+    var textoCompacto = textoAlunoNorm.replace(/\s+/g, "");
+    if (sinCompacto.length >= 4 && textoCompacto.indexOf(sinCompacto) !== -1) return true;
+  } else if (sinNorm.length >= 5 && textoAlunoNorm.indexOf(sinNorm) !== -1) {
+    return true;
+  }
+
+  var stopwords = {a:1,o:1,as:1,os:1,de:1,da:1,do:1,das:1,dos:1,e:1,em:1,no:1,na:1,nos:1,nas:1,um:1,uma:1,uns:1,umas:1,para:1,por:1,com:1,sem:1,que:1,se:1,ou:1,ao:1,aos:1,pelo:1,pela:1,pelos:1,pelas:1,seu:1,sua:1,seus:1,suas:1,como:1,mais:1,mas:1};
+  var todasPalavras = sinNorm.split(" ").filter(function(w) { return w.length > 0; });
+  var palavrasUteis = todasPalavras.filter(function(w) { return !stopwords[w] && w.length > 1; });
+  if (palavrasUteis.length === 0) palavrasUteis = todasPalavras;
+
+  var acertos = 0;
+  for (var i = 0; i < palavrasUteis.length; i++) {
+    var alvo = palavrasUteis[i];
+    var achou = false;
+    for (var j = 0; j < palavrasAluno.length; j++) {
+      if (palavraBateLMS(alvo, palavrasAluno[j])) {
+        achou = true;
+        break;
+      }
+    }
+    if (achou) acertos++;
+  }
+
+  if (palavrasUteis.length === 1) return acertos === 1;
+  if (palavrasUteis.length === 2) return acertos === 2;
+  return acertos >= Math.ceil(palavrasUteis.length * 0.6);
+}
+
+function analisarSubjetivaLMS(respAluno, criterios, respostaModelo) {
+  var textoAlunoNorm = normalizarTextoLMS(respAluno);
+  var fonteCriterios = (criterios && String(criterios).trim() !== "") ? criterios : (respostaModelo || "");
+  var gruposChaves = String(fonteCriterios)
+    .split(/[,;\n]+/)
+    .map(function(g) { return g.replace(/^\s*(?:\d+[\.\)\-]|[\-\*\•])\s*/, "").trim(); })
+    .filter(function(g) { return g.length > 0; });
+
+  if (!textoAlunoNorm || gruposChaves.length === 0) {
+    return { pct: 0, encontrados: [], faltantes: gruposChaves };
+  }
+
+  var palavrasAluno = textoAlunoNorm.split(" ").filter(function(w) { return w.length > 0; });
+  var encontrados = [];
+  var faltantes = [];
+
+  for (var i = 0; i < gruposChaves.length; i++) {
+    var sinonimos = gruposChaves[i].split("/");
+    var achouGrupo = false;
+    for (var j = 0; j < sinonimos.length; j++) {
+      if (sinonimoBateLMS(sinonimos[j], textoAlunoNorm, palavrasAluno)) {
+        achouGrupo = true;
+        break;
+      }
+    }
+    if (achouGrupo) encontrados.push(gruposChaves[i]);
+    else faltantes.push(gruposChaves[i]);
+  }
+
+  return {
+    pct: encontrados.length / gruposChaves.length,
+    encontrados: encontrados,
+    faltantes: faltantes
+  };
+}
+
+function calcularPctSubjetivaLMS(respAluno, criterios, respostaModelo) {
+  return analisarSubjetivaLMS(respAluno, criterios, respostaModelo).pct;
+}
+
+function removerArtigoInicialLMS(textoNorm) {
+  return textoNorm.replace(/^(o|a|os|as|um|uma|uns|umas)\s+/, "").trim();
+}
+
+function corrigirLacunaUnicaLMS(respSlot, gabSlot) {
+  var rNorm = normalizarTextoLMS(respSlot);
+  if (!rNorm) return false;
+  var rSemArtigo = removerArtigoInicialLMS(rNorm);
+  var palavrasAluno = rSemArtigo.split(" ").filter(function(w) { return w.length > 0; });
+  if (palavrasAluno.length === 0) palavrasAluno = rNorm.split(" ").filter(function(w) { return w.length > 0; });
+
+  var opcoesAceitas = String(gabSlot || "").split("/");
+  for (var i = 0; i < opcoesAceitas.length; i++) {
+    var gNorm = normalizarTextoLMS(opcoesAceitas[i]);
+    if (!gNorm) continue;
+    var gSemArtigo = removerArtigoInicialLMS(gNorm);
+
+    if (rNorm === gNorm || rSemArtigo === gSemArtigo) return true;
+    if (rSemArtigo.replace(/\s+/g, "") === gSemArtigo.replace(/\s+/g, "")) return true;
+    if (sinonimoBateLMS(gSemArtigo, rSemArtigo, palavrasAluno)) return true;
+  }
+  return false;
+}
+
+function avaliarQuestaoLMS(q, respAluno) {
+  var tipo = q && q.tipo ? q.tipo : "";
+  var respTexto = String(respAluno || "").trim();
+  var respEsp = String((q && q.resposta) || "");
+
+  // 1. Subjetivas (Discursiva, Estudo de Caso, Resposta Curta)
+  if (tipo === "dissertativa" || tipo === "estudo_caso" || tipo === "resposta_curta") {
+    var analise = analisarSubjetivaLMS(respTexto, q.criterios, respEsp);
+    var pctItem = analise.pct;
+    var resultado = {
+      pct: pctItem,
+      encontrados: analise.encontrados,
+      faltantes: analise.faltantes,
+      gabaritoExibir: respEsp
+    };
+    if (pctItem >= 0.8) {
+      resultado.fracao = 1;
+      resultado.nivel = "excelente";
+      resultado.label = "100% Contemplada (Excelente)";
+    } else if (pctItem >= 0.5) {
+      resultado.fracao = 0.75;
+      resultado.nivel = "satisfatorio";
+      resultado.label = "Contemplada (Satisfatório)";
+    } else if (pctItem >= 0.25) {
+      resultado.fracao = 0.40;
+      resultado.nivel = "parcial";
+      resultado.label = "Parcialmente Contemplada";
+    } else {
+      resultado.fracao = 0;
+      resultado.nivel = "insatisfatorio";
+      resultado.label = "Não Contemplada (Insatisfatório)";
+    }
+    return resultado;
+  }
+
+  // 2. Preenchimento de Lacunas (Completar Frase)
+  if (tipo === "lacunas") {
+    var gSlots = respEsp.split(/[,;]+/).map(function(s) { return s.trim(); }).filter(function(s) { return s.length > 0; });
+    if (gSlots.length === 0) {
+      return { fracao: 0, pct: 0, nivel: "incorreto", label: "Incorreto (Errou)", gabaritoExibir: respEsp };
+    }
+
+    var aSlots = respTexto.split(/[,;]+/).map(function(s) { return s.trim(); });
+    var acertosLacunas = 0;
+
+    if (gSlots.length === 1) {
+      if (corrigirLacunaUnicaLMS(respTexto, gSlots[0])) acertosLacunas = 1;
+    } else {
+      for (var k = 0; k < gSlots.length; k++) {
+        var slotAluno = k < aSlots.length ? aSlots[k] : "";
+        if (corrigirLacunaUnicaLMS(slotAluno, gSlots[k])) {
+          acertosLacunas++;
+        }
+      }
+    }
+
+    var fracaoLac = Math.round((acertosLacunas / gSlots.length) * 100) / 100;
+    if (acertosLacunas === gSlots.length) {
+      return { fracao: 1, pct: 1, nivel: "exato", label: "Exato (Acertou)", gabaritoExibir: respEsp };
+    } else if (acertosLacunas > 0) {
+      return { fracao: fracaoLac, pct: fracaoLac, nivel: "parcial", label: "Parcial (" + acertosLacunas + "/" + gSlots.length + " lacunas)", gabaritoExibir: respEsp };
+    } else {
+      return { fracao: 0, pct: 0, nivel: "incorreto", label: "Incorreto (Errou)", gabaritoExibir: respEsp };
+    }
+  }
+
+  // 3. Objetivas e Estruturadas (Múltipla Escolha, Certo/Errado, Asserção-Razão, Associação, Ordenação, V/F)
+  if (tipo === "assercao_razao") {
+    var mapR = {"A": "I", "B": "II", "C": "III", "D": "IV", "E": "V"};
+    if (mapR[respEsp]) respEsp = mapR[respEsp];
+  }
+
+  var aLimpo = normalizarTextoLMS(respTexto).replace(/\s/g, "");
+  var gLimpo = normalizarTextoLMS(respEsp).replace(/\s/g, "");
+  if (aLimpo === gLimpo && aLimpo !== "") {
+    return { fracao: 1, pct: 1, nivel: "exato", label: "Exato (Acertou)", gabaritoExibir: respEsp };
+  }
+  return { fracao: 0, pct: 0, nivel: "incorreto", label: "Incorreto (Errou)", gabaritoExibir: respEsp };
+}
+
+function calcularNotaCadernoLMS(questoes, respostasAluno) {
+  var totalQuestoes = questoes ? questoes.length : 0;
+  if (totalQuestoes === 0) {
+    return { notaNumero: 0, notaFormatada: "0", somaLimpa: 0, totalQuestoes: 0, notaString: "0|0/0", detalhes: [] };
+  }
+  var somaAcertos = 0;
+  var detalhes = [];
+  for (var i = 0; i < totalQuestoes; i++) {
+    var q = questoes[i];
+    var r = (respostasAluno && respostasAluno[i] !== undefined && respostasAluno[i] !== null) ? respostasAluno[i] : "";
+    var av = avaliarQuestaoLMS(q, r);
+    somaAcertos += av.fracao;
+    detalhes.push(av);
+  }
+  var somaLimpa = Math.round(somaAcertos * 100) / 100;
+  var valorPorQuestao = 10 / totalQuestoes;
+  var notaFinalCalculada = somaLimpa * valorPorQuestao;
+  var notaFormatada = notaFinalCalculada.toFixed(1).replace(".0", "");
+  var notaString = notaFormatada + "|" + somaLimpa + "/" + totalQuestoes;
+  return {
+    notaNumero: notaFinalCalculada,
+    notaFormatada: notaFormatada,
+    somaLimpa: somaLimpa,
+    totalQuestoes: totalQuestoes,
+    notaString: notaString,
+    detalhes: detalhes
+  };
+}
+
+
+    function finalizarEEnviarProva() {
+      clearInterval(timerIntervalo);
+      Swal.fire({ title: 'Finalizando...', text: 'Corrigindo a atividade com o Motor Inteligente v2 e enviando ao professor.', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+      const calc = calcularNotaCadernoLMS(cadernoAtivo.questoesOriginal, respostasAluno);
+
+      fetch(URL_API_GOOGLE, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          api: 'finalizarAtividade',
+          matricula: dadosAluno.matricula,
+          idCaderno: cadernoAtivo.idCaderno,
+          linhaPlanilha: cadernoAtivo.linhaPlanilha,
+          respostas: respostasAluno,
+          notaFinal: calc.notaString,
+          tempoRestante: 0
+        })
+      })
+      .then(res => res.json())
+      .then(resp => {
+        if (resp.sucesso) {
+          Swal.fire({ title: 'Parabéns!', text: 'Sua atividade foi concluída!', icon: 'success', confirmButtonText: 'Voltar ao Painel', confirmButtonColor: 'var(--primaria)' })
+            .then(() => { alternarTela('telaDashboard'); carregarAtividadesPendentes(); });
+        } else {
+          Swal.fire('Ops', resp.erro || 'Erro ao processar.', 'error');
+        }
+      })
+      .catch(() => Swal.fire('Erro', 'Falha de comunicação ao finalizar. Tente novamente.', 'error'));
+    }
+
+    function abrirCorrecao(linhaPlanilha) {
+      let ativ = (painelCompleto.concluidas || []).find(p => p.linhaPlanilha === linhaPlanilha);
+      if (!ativ || !ativ.questoesOriginal) return;
+
+      const questoes = ativ.questoesOriginal;
+      const respostas = ativ.respostasSalvas || [];
+      const blocos = [];
+
+      questoes.forEach((q, i) => {
+        const respAluno = respostas[i] || "";
+        const av = avaliarQuestaoLMS(q, respAluno);
+
+        let corStatusHex = "var(--perigo)";
+        let icone = "<i class='fas fa-times-circle text-white'></i>";
+        if (av.nivel === "excelente" || av.nivel === "exato") {
+          corStatusHex = "var(--sucesso)";
+          icone = "<i class='fas fa-check-circle text-white'></i>";
+        } else if (av.nivel === "satisfatorio") {
+          corStatusHex = "#0EA5E9";
+          icone = "<i class='fas fa-check text-white'></i>";
+        } else if (av.nivel === "parcial") {
+          corStatusHex = "var(--secundaria)";
+          icone = "<i class='fas fa-exclamation-triangle text-dark'></i>";
+        }
+        let textColor = corStatusHex === "var(--secundaria)" ? "#000" : "#fff";
+
+        blocos.push(`
+          <div class="card mb-4 shadow-sm border-0" style="border-left: 6px solid ${corStatusHex} !important; border-radius: 12px; overflow: hidden;">
+            <div class="card-header py-3" style="background-color: var(--cinza-fundo); border-bottom: 1px solid var(--cinza-borda);">
+              <span class="fw-bold" style="color: var(--cinza-texto);"><i class="fas fa-layer-group me-2" style="color: ${corStatusHex};"></i> Questão ${i + 1}</span>
+            </div>
+            <div class="card-body p-4">
+              <div class="row g-4">
+                <div class="col-md-6">
+                  <div class="text-secondary fw-bold mb-2 text-uppercase" style="font-size: 12px;"><i class="fas fa-user-edit me-1"></i> Sua Resposta</div>
+                  <div class="p-3 bg-light border rounded text-dark shadow-sm" style="min-height: 50px;">${escapeHtml(respAluno) || '<span class="text-muted fst-italic"><i class="fas fa-minus me-1"></i> Deixada em branco</span>'}</div>
+                </div>
+                <div class="col-md-6">
+                  <div class="fw-bold mb-2 text-uppercase" style="color: var(--sucesso); font-size: 12px;"><i class="fas fa-check-double me-1"></i> Gabarito / Resposta Correta</div>
+                  <div class="p-3 border rounded text-dark shadow-sm" style="min-height: 50px; background-color: #F0FDF4; border-color: #BBF7D0 !important;">${escapeHtml(av.gabaritoExibir)}</div>
+                </div>
+              </div>
+              <div class="mt-4 text-end">
+                <span class="badge px-4 py-2 shadow-sm" style="background-color: ${corStatusHex}; color: ${textColor}; border-radius: 50px; font-size: 14px;">
+                  ${icone} ${av.label}
+                </span>
+              </div>
+            </div>
+          </div>
+        `);
+      });
+
+      document.getElementById('areaRelatorioCorrecao').innerHTML = blocos.join("");
+      alternarTela('telaCorrecao');
+    }
+  
+
+    // =========================================================================
+    // ASSISTENTE INTERATIVO 3D (DUDA & ÍCARO) — v5 DICA FIXA E REEXIBÍVEL
+    // - Explica automaticamente o formato ao abrir CADA questão + já exibe o
+    //   botão "Quer uma dica para respondê-la?".
+    // - Se o aluno ficar sem pedir dica e sem responder até perto do fim do
+    //   tempo (ex: 10s restantes), o avatar pergunta se ele realmente não quer
+    //   uma ajuda e lembra da apostila.
+    // - A dica NUNCA some quando o tempo acaba e fica salva para ser relida
+    //   quantas vezes o aluno quiser clicando no avatar!
+    // =========================================================================
+    const AVATARES_CONFIG = {
+      duda: { nome: "Duda", img: "duda.jpg", saudacao: "Oi! Eu sou a Duda." },
+      icaro: { nome: "Ícaro", img: "icaro.jpg", saudacao: "E aí! Eu sou o Ícaro." }
+    };
+
+    let avatarAtualKey = localStorage.getItem('avatarEscolhido_LMS') || 'duda';
+    if (!AVATARES_CONFIG[avatarAtualKey]) avatarAtualKey = 'duda';
+
+    let monitorAvatarIntervalo = null;
+    let estadoAvatarQuestao = {
+      tempoInicial: 60,
+      dicaUsada: false,
+      textoDicaSalva: "",
+      mostrandoDica: false,
+      avisoInatividadeEnviado: false,
+      avisoParcialEnviado: false,
+      avisoTempoFimEnviado: false,
+      interagiuNaQuestao: false,
+      ultimoTotalPreenchido: 0,
+      ultimoEventoInteracao: Date.now(),
+      alternativaEliminada: null
+    };
+
+    function selecionarAvatar(chave) {
+      if (!AVATARES_CONFIG[chave]) return;
+      avatarAtualKey = chave;
+      localStorage.setItem('avatarEscolhido_LMS', chave);
+      atualizarVisualSeletorAvatar();
+    }
+
+    function atualizarVisualSeletorAvatar() {
+      const cfg = AVATARES_CONFIG[avatarAtualKey];
+      const bDuda = document.getElementById('btnEscolherDuda');
+      const bIcaro = document.getElementById('btnEscolherIcaro');
+      if (bDuda) bDuda.classList.toggle('ativo', avatarAtualKey === 'duda');
+      if (bIcaro) bIcaro.classList.toggle('ativo', avatarAtualKey === 'icaro');
+
+      const img = document.getElementById('avatarFotoImg');
+      const badge = document.getElementById('avatarBadgeNome');
+      const nomeTopo = document.getElementById('avatarBalaoNome');
+      if (img) img.src = cfg.img;
+      if (badge) badge.innerText = cfg.nome;
+      if (nomeTopo) nomeTopo.innerText = cfg.nome;
+    }
+
+    function mostrarAssistenteProva(visivel) {
+      const box = document.getElementById('assistenteAvatarBox');
+      if (!box) return;
+      atualizarVisualSeletorAvatar();
+      if (visivel) {
+        box.classList.remove('escondido');
+      } else {
+        box.classList.add('escondido');
+        fecharBalaoAvatar();
+        clearInterval(monitorAvatarIntervalo);
+      }
+    }
+
+    function animarPuloAvatar() {
+      const wrap = document.getElementById('avatarPersonagemWrap');
+      if (!wrap) return;
+      wrap.classList.remove('pulando');
+      void wrap.offsetWidth;
+      wrap.classList.add('pulando');
+      setTimeout(() => wrap.classList.remove('pulando'), 600);
+    }
+
+    function destacarElementoAvatar(el) {
+      if (!el) return;
+      document.querySelectorAll('.destaque-foco-avatar').forEach(x => x.classList.remove('destaque-foco-avatar'));
+      el.classList.add('destaque-foco-avatar');
+      try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      setTimeout(() => el.classList.remove('destaque-foco-avatar'), 3200);
+    }
+
+    function falarAvatar(mensagemHtml, mostrarBotaoDica, opcoes) {
+      const balao = document.getElementById('avatarBalao');
+      const texto = document.getElementById('avatarBalaoTexto');
+      const acoes = document.getElementById('avatarBalaoAcoes');
+      const notif = document.getElementById('avatarNotif');
+      if (!balao || !texto || !acoes) return;
+
+      const cfg = opcoes || {};
+      estadoAvatarQuestao.mostrandoDica = !!cfg.ehDica;
+
+      let conteudoFinal = mensagemHtml;
+      if (cfg.ehDica && tempoRestante <= 0) {
+        conteudoFinal += '<div class="avatar-rodape-tempo"><i class="fas fa-check-circle me-1"></i> Tempo mínimo concluído! Confira sua resposta e avance quando estiver pronto(a).</div>';
+      }
+      texto.innerHTML = conteudoFinal;
+
+      const botoes = [];
+      if (mostrarBotaoDica && !estadoAvatarQuestao.dicaUsada) {
+        const labelDica = cfg.textoBotaoDica || 'Quer uma dica para respondê-la?';
+        botoes.push(`<button type="button" class="btn-avatar-dica" onclick="pedirDicaAvatar()"><i class="fas fa-lightbulb me-1"></i> ${labelDica}</button>`);
+      }
+      if (estadoAvatarQuestao.dicaUsada && estadoAvatarQuestao.textoDicaSalva) {
+        if (cfg.ehDica) {
+          botoes.push('<button type="button" class="btn-avatar-secundario" onclick="reverExplicacaoQuestaoAvatar()"><i class="fas fa-compass me-1"></i> Como responder</button>');
+        } else {
+          botoes.push('<button type="button" class="btn-avatar-dica" onclick="reverDicaSalvaAvatar()"><i class="fas fa-lightbulb me-1"></i> Rever minha dica</button>');
+        }
+      }
+
+      if (botoes.length > 0) {
+        acoes.innerHTML = botoes.join('');
+        acoes.classList.remove('escondido');
+      } else {
+        acoes.innerHTML = '';
+        acoes.classList.add('escondido');
+      }
+
+      balao.classList.remove('escondido');
+      if (notif) notif.classList.add('escondido');
+      animarPuloAvatar();
+    }
+
+    function salvarEMostrarDicaAvatar(mensagemHtml) {
+      estadoAvatarQuestao.textoDicaSalva = mensagemHtml;
+      falarAvatar(`<div class="small fw-bold mb-1" style="color: var(--primaria);"><i class="fas fa-lightbulb me-1"></i> Dica desta questão:</div>${mensagemHtml}`, false, { ehDica: true });
+    }
+
+    function reverDicaSalvaAvatar() {
+      if (!estadoAvatarQuestao.textoDicaSalva) return;
+      falarAvatar(`<div class="small fw-bold mb-1" style="color: var(--primaria);"><i class="fas fa-lightbulb me-1"></i> Dica desta questão:</div>${estadoAvatarQuestao.textoDicaSalva}`, false, { ehDica: true });
+    }
+
+    function fecharBalaoAvatar() {
+      const balao = document.getElementById('avatarBalao');
+      if (balao) balao.classList.add('escondido');
+    }
+
+    // =========================================================================
+    // LEITOR DE PROGRESSO EM TEMPO REAL (IDENTIFICA QUANTOS ITENS FALTAM)
+    // =========================================================================
+    function inspecionarProgressoQuestaoAtual() {
+      const q = obterQuestaoAtivaAtual();
+      const radios = document.querySelectorAll('#areaQuestaoAtiva input[type="radio"]');
+      const radioMarcado = document.querySelector('#areaQuestaoAtiva input[type="radio"]:checked');
+      const inputs = Array.from(document.querySelectorAll('#areaQuestaoAtiva input[type="text"], #areaQuestaoAtiva textarea'));
+
+      if (radios.length > 0) {
+        return {
+          tipo: q ? q.tipo : '',
+          multi: false,
+          total: 1,
+          preenchidos: radioMarcado ? 1 : 0,
+          faltam: radioMarcado ? 0 : 1,
+          indicesVazios: radioMarcado ? [] : [0],
+          inputs: []
+        };
+      }
+
+      if (inputs.length > 1) {
+        const vazios = [];
+        inputs.forEach((inp, idx) => {
+          if (inp.value.trim() === '') vazios.push(idx);
+        });
+        return {
+          tipo: q ? q.tipo : '',
+          multi: true,
+          total: inputs.length,
+          preenchidos: inputs.length - vazios.length,
+          faltam: vazios.length,
+          indicesVazios: vazios,
+          inputs: inputs
+        };
+      }
+
+      if (inputs.length === 1) {
+        const temTexto = inputs[0].value.trim().length > 0;
+        return {
+          tipo: q ? q.tipo : '',
+          multi: false,
+          total: 1,
+          preenchidos: temTexto ? 1 : 0,
+          faltam: temTexto ? 0 : 1,
+          indicesVazios: temTexto ? [] : [0],
+          inputs: inputs
+        };
+      }
+
+      return { tipo: q ? q.tipo : '', multi: false, total: 0, preenchidos: 0, faltam: 0, indicesVazios: [], inputs: [] };
+    }
+
+    function rotuloItemPorTipo(tipo, idxZero) {
+      const n = idxZero + 1;
+      if (tipo === 'verdadeiro_falso_mult') return `a <strong>${n}ª afirmação</strong>`;
+      if (tipo === 'associacao') return `o <strong>${n}º item da Coluna B</strong>`;
+      if (tipo === 'ordenacao') return `o <strong>${n}º passo da lista</strong>`;
+      if (tipo === 'lacunas') return `a <strong>${n}ª lacuna</strong>`;
+      return `o <strong>${n}º item</strong>`;
+    }
+
+    function extrairPalavrasChaveTexto(texto, limite) {
+      const stop = {
+        a:1,o:1,as:1,os:1,de:1,da:1,do:1,das:1,dos:1,e:1,em:1,no:1,na:1,nos:1,nas:1,
+        um:1,uma:1,uns:1,umas:1,para:1,por:1,com:1,sem:1,que:1,se:1,ou:1,ao:1,aos:1,
+        pelo:1,pela:1,pelos:1,pelas:1,seu:1,sua:1,seus:1,suas:1,como:1,mais:1,mas:1,
+        ser:1,sao:1,esta:1,estao:1,pode:1,podem:1,deve:1,devem:1,tem:1,ter:1,foi:1,
+        forma:1,tipo:1,sobre:1,entre:1,quando:1,onde:1,qual:1,quais:1,esse:1,essa:1,
+        este:1,esta:1,isso:1,isto:1,muito:1,muita:1,tambem:1,assim:1,pois:1,porem:1,
+        atraves:1,apenas:1,somente:1,sempre:1,nunca:1,todo:1,todos:1,toda:1,todas:1,
+        nenhum:1,nenhuma:1,jamais:1,nao:1
+      };
+      const originais = String(texto || '').replace(/[.,;:!?()"'“”\[\]]/g, ' ').split(/\s+/).filter(Boolean);
+      const selecionadas = [];
+      const vistas = {};
+      for (let i = 0; i < originais.length; i++) {
+        const norm = normalizarTextoLMS(originais[i]);
+        if (norm.length >= 5 && !stop[norm] && !vistas[norm]) {
+          vistas[norm] = true;
+          selecionadas.push(originais[i]);
+          if (selecionadas.length >= (limite || 2)) break;
+        }
+      }
+      return selecionadas;
+    }
+
+    function detectarPalavraAtencao(texto) {
+      const palavrasAlerta = [
+        'sempre', 'nunca', 'jamais', 'apenas', 'somente', 'exclusivamente',
+        'unicamente', 'obrigatoriamente', 'nenhum', 'nenhuma', 'todos', 'todas',
+        'todo', 'toda', 'impossivel', 'proibido', 'dispensa', 'desnecessario'
+      ];
+      const norm = ' ' + normalizarTextoLMS(texto) + ' ';
+      for (let i = 0; i < palavrasAlerta.length; i++) {
+        if (norm.indexOf(' ' + palavrasAlerta[i] + ' ') !== -1) {
+          return palavrasAlerta[i];
+        }
+      }
+      return null;
+    }
+
+    function resumirTrecho(texto, maxChars) {
+      const limpo = String(texto || '').replace(/\s+/g, ' ').trim();
+      if (limpo.length <= maxChars) return limpo;
+      return limpo.slice(0, maxChars).trim() + '...';
+    }
+
+    // =========================================================================
+    // EXPLICAÇÃO AUTOMÁTICA DO FORMATO DE CADA QUESTÃO
+    // =========================================================================
+    function explicarFormatoQuestaoAvatar(q) {
+      if (!q || !q.tipo) {
+        return 'Leia o enunciado com atenção e responda com calma usando sua apostila se precisar.';
+      }
+
+      const avisoMidia = q.midia ? 'Observe primeiro a mídia de apoio acima. ' : '';
+
+      switch (q.tipo) {
+        case 'multipla_escolha': {
+          const letras = ['A', 'B', 'C', 'D', 'E'].filter(l => q.opcoes && q.opcoes[l] && String(q.opcoes[l]).trim() !== '');
+          const faixa = letras.length >= 2 ? ` (de <strong>${letras[0]} até ${letras[letras.length - 1]}</strong>)` : '';
+          return `${avisoMidia}Essa é uma questão de <strong>Múltipla Escolha</strong>. Leia com atenção e marque <strong>apenas uma alternativa</strong> correta${faixa}.`;
+        }
+        case 'certo_errado':
+          return 'Essa é uma questão de <strong>Certo ou Errado</strong>. Leia a afirmação com calma e marque <strong>CERTO</strong> se estiver totalmente correta ou <strong>ERRADO</strong> se houver algum erro.';
+
+        case 'verdadeiro_falso_mult': {
+          const qtdVF = (q.lista || []).length;
+          const txtQtd = qtdVF > 0 ? ` cada uma das <strong>${qtdVF} afirmações</strong>` : ' cada afirmação';
+          return `Essa é uma questão de <strong>Verdadeiro ou Falso</strong>. Analise${txtQtd} e digite <strong>V</strong> para verdadeiro ou <strong>F</strong> para falso em cada quadrinho.`;
+        }
+        case 'assercao_razao':
+          return 'Essa é uma questão de <strong>Asserção-Razão</strong>. Avalie se a afirmação <strong>I</strong> e a <strong>II</strong> são verdadeiras ou falsas, veja se a II justifica a I e marque a opção correspondente.';
+
+        case 'associacao': {
+          const qtdA = (q.colunaA || []).length;
+          const qtdB = (q.colunaB || []).length;
+          const faixaA = qtdA > 0 ? ` (de <strong>1 até ${qtdA}</strong>)` : '';
+          const txtB = qtdB > 0 ? ` nos <strong>${qtdB} quadrinhos</strong> da <strong>Coluna B</strong>` : ' nos quadrinhos da <strong>Coluna B</strong>';
+          return `Essa é uma questão de <strong>Associação</strong>. Veja os itens numerados na <strong>Coluna A</strong>${faixaA} e digite o número correspondente${txtB}.`;
+        }
+        case 'ordenacao': {
+          const qtdOrd = (q.lista || []).length;
+          const faixaOrd = qtdOrd > 1 ? `de <strong>1 até ${qtdOrd}</strong>` : 'em ordem';
+          return `Essa é uma questão de <strong>Ordenação de Passos</strong>. Enumere os quadrinhos ${faixaOrd} colocando as etapas na sequência correta em que acontecem.`;
+        }
+        case 'lacunas': {
+          const matches = (q.enunciado || '').match(/_{3,}/g);
+          const qtdLac = matches ? matches.length : 1;
+          const txtLac = qtdLac === 1
+            ? 'o <strong>espaço em branco</strong> com a palavra que completa a frase'
+            : `os <strong>${qtdLac} espaços em branco</strong> com as palavras que completam a frase`;
+          return `Essa é uma questão de <strong>Completar Frase</strong>. Preencha ${txtLac}. Não se preocupe com maiúsculas, acentos ou pontuação!`;
+        }
+        case 'dissertativa':
+          return 'Essa é uma questão <strong>Discursiva</strong>. Escreva a resposta <strong>com as suas próprias palavras</strong>, explicando bem a sua ideia. Não precisa se preocupar com maiúsculas, acentos ou pontuação!';
+
+        case 'estudo_caso':
+          return 'Essa é uma questão de <strong>Estudo de Caso</strong>. Leia primeiro a situação no quadro amarelo com calma e depois responda à pergunta <strong>com as suas próprias palavras</strong>.';
+
+        case 'resposta_curta':
+          return 'Essa é uma questão de <strong>Resposta Curta</strong>. Escreva uma resposta <strong>direta e objetiva</strong> com as suas palavras. Pode ficar tranquilo(a) com maiúsculas, acentos ou pontuação!';
+
+        default:
+          return 'Leia a questão com calma e responda com atenção. Se tiver dúvida, consulte sua apostila ou caderno!';
+      }
+    }
+
+    function obterQuestaoAtivaAtual() {
+      if (!cadernoAtivo || !cadernoAtivo.questoesOriginal || !window.ordemExibicao) return null;
+      const indiceReal = window.ordemExibicao[window.passoAtual];
+      return cadernoAtivo.questoesOriginal[indiceReal] || null;
+    }
+
+    function reverExplicacaoQuestaoAvatar() {
+      const q = obterQuestaoAtivaAtual();
+      const explicacao = explicarFormatoQuestaoAvatar(q);
+      falarAvatar(`<i class="fas fa-compass me-1" style="color: var(--primaria);"></i> ${explicacao}`, !estadoAvatarQuestao.dicaUsada);
+    }
+
+    function clicarNoAvatar() {
+      const balao = document.getElementById('avatarBalao');
+      if (!balao) return;
+      if (!balao.classList.contains('escondido')) {
+        fecharBalaoAvatar();
+        return;
+      }
+
+      // Se a dica já foi pedida, clicar no avatar SEMPRE reexibe a mesma dica para o aluno ler com calma!
+      if (estadoAvatarQuestao.dicaUsada && estadoAvatarQuestao.textoDicaSalva) {
+        reverDicaSalvaAvatar();
+        return;
+      }
+
+      const q = obterQuestaoAtivaAtual();
+      const prog = inspecionarProgressoQuestaoAtual();
+      const explicacao = explicarFormatoQuestaoAvatar(q);
+
+      if (prog.multi && prog.preenchidos > 0 && prog.faltam > 0) {
+        const alvoTxt = rotuloItemPorTipo(prog.tipo, prog.indicesVazios[0]);
+        const statusParcial = prog.faltam === 1
+          ? `Vi que você já preencheu <strong>${prog.preenchidos} de ${prog.total}</strong> e só falta ${alvoTxt}! `
+          : `Vi que você já preencheu <strong>${prog.preenchidos} de ${prog.total}</strong> — ainda faltam <strong>${prog.faltam}</strong> (começando por ${alvoTxt}). `;
+        falarAvatar(`${statusParcial}Quer uma dica focada ${prog.faltam === 1 ? 'justamente nesse item' : 'nessa questão'} sem entregar a resposta?`, true);
+      } else {
+        falarAvatar(explicacao, true);
+      }
+    }
+
+    function reiniciarAvatarParaQuestao(q, tempoQuestao, passoIdx, totalPassos) {
+      clearInterval(monitorAvatarIntervalo);
+      estadoAvatarQuestao = {
+        tempoInicial: Math.max(parseInt(tempoQuestao || 60, 10), 5),
+        dicaUsada: false,
+        textoDicaSalva: "",
+        mostrandoDica: false,
+        avisoInatividadeEnviado: false,
+        avisoParcialEnviado: false,
+        avisoTempoFimEnviado: false,
+        interagiuNaQuestao: false,
+        ultimoTotalPreenchido: 0,
+        ultimoEventoInteracao: Date.now(),
+        alternativaEliminada: null
+      };
+      mostrarAssistenteProva(true);
+      fecharBalaoAvatar();
+
+      const cfg = AVATARES_CONFIG[avatarAtualKey];
+      const explicacao = explicarFormatoQuestaoAvatar(q);
+      let prefixo = '';
+
+      if (passoIdx === 0) {
+        prefixo = `<strong>${cfg.saudacao}</strong> `;
+      } else if (totalPassos >= 4 && passoIdx === Math.floor(totalPassos / 2)) {
+        prefixo = '<strong>Metade da atividade!</strong> ';
+      } else if (totalPassos > 1 && passoIdx === totalPassos - 1) {
+        prefixo = '<strong>Última questão!</strong> ';
+      }
+
+      // Assim que a questão abre, já explica o formato E oferece o botão de dica!
+      falarAvatar(`${prefixo}${explicacao}`, true);
+
+      // Monitor contínuo de progresso parcial (funciona mesmo depois que o cronômetro mínimo zera!)
+      monitorAvatarIntervalo = setInterval(monitorarProgressoParcialAvatar, 2000);
+    }
+
+    function monitorarProgressoParcialAvatar() {
+      if (document.getElementById('telaExecucaoProva').classList.contains('escondido')) {
+        clearInterval(monitorAvatarIntervalo);
+        return;
+      }
+      // NUNCA sobrescreve uma dica que o aluno já pediu!
+      if (estadoAvatarQuestao.dicaUsada || estadoAvatarQuestao.avisoParcialEnviado) return;
+
+      const prog = inspecionarProgressoQuestaoAtual();
+      const segParado = (Date.now() - estadoAvatarQuestao.ultimoEventoInteracao) / 1000;
+
+      if (prog.multi && prog.preenchidos > 0 && prog.faltam > 0 && segParado >= 12) {
+        estadoAvatarQuestao.avisoParcialEnviado = true;
+        const idxFalta = prog.indicesVazios[0];
+        const alvoTxt = rotuloItemPorTipo(prog.tipo, idxFalta);
+        if (prog.inputs[idxFalta]) destacarElementoAvatar(prog.inputs[idxFalta]);
+
+        if (prog.faltam === 1) {
+          falarAvatar(
+            `Vi que você já respondeu <strong>${prog.preenchidos} de ${prog.total}</strong> e só faltou ${alvoTxt}! Ficou em dúvida nele? Posso te dar uma dica para te ajudar a decidir!`,
+            true,
+            { textoBotaoDica: 'Quero uma dica para esse item!' }
+          );
+        } else {
+          falarAvatar(
+            `Você já preencheu <strong>${prog.preenchidos} de ${prog.total}</strong> e ainda faltam <strong>${prog.faltam}</strong> (como ${alvoTxt}). Se travou, pode pedir uma dica clicando abaixo!`,
+            true,
+            { textoBotaoDica: 'Quero uma ajuda!' }
+          );
+        }
+      }
+    }
+
+    function verificarEventosTempoAvatar(tempoRestanteAtual) {
+      if (document.getElementById('telaExecucaoProva').classList.contains('escondido')) return;
+      const prog = inspecionarProgressoQuestaoAtual();
+
+      // 1. Passou quase todo o tempo (ex: faltando 10s em 60s) sem pedir dica e sem marcar nada
+      if (!estadoAvatarQuestao.dicaUsada && !estadoAvatarQuestao.avisoInatividadeEnviado && !estadoAvatarQuestao.interagiuNaQuestao) {
+        const gatilhoRestante = estadoAvatarQuestao.tempoInicial >= 25
+          ? 10
+          : Math.max(3, Math.floor(estadoAvatarQuestao.tempoInicial * 0.25));
+        if (tempoRestanteAtual <= gatilhoRestante && tempoRestanteAtual > 1) {
+          estadoAvatarQuestao.avisoInatividadeEnviado = true;
+          falarAvatar(
+            'Nossa, percebi que você não pediu uma dica e ainda não marcou nada! Realmente não quer uma ajuda? Pegue sua <strong>apostila ou caderno</strong> — se quiser, é só clicar aqui embaixo!',
+            true,
+            { textoBotaoDica: 'Sim, quero uma ajuda!' }
+          );
+        }
+      }
+
+      // 2. Tempo mínimo zerado
+      if (tempoRestanteAtual <= 0 && !estadoAvatarQuestao.avisoTempoFimEnviado) {
+        estadoAvatarQuestao.avisoTempoFimEnviado = true;
+
+        // PROTEÇÃO: se o aluno já pediu a dica, NÃO apaga a dica! Apenas adiciona um rodapé discreto.
+        if (estadoAvatarQuestao.dicaUsada) {
+          const balao = document.getElementById('avatarBalao');
+          const texto = document.getElementById('avatarBalaoTexto');
+          if (balao && !balao.classList.contains('escondido') && estadoAvatarQuestao.mostrandoDica && texto) {
+            if (!texto.querySelector('.avatar-rodape-tempo')) {
+              texto.innerHTML += '<div class="avatar-rodape-tempo"><i class="fas fa-check-circle me-1"></i> Tempo mínimo concluído! Confira sua resposta e avance quando estiver pronto(a).</div>';
+            }
+          }
+          return;
+        }
+
+        if (prog.faltam === 0) {
+          falarAvatar('O tempo mínimo acabou! Você já pode avançar, mas antes <strong>dê uma última conferida na sua resposta</strong>.', false);
+        } else if (prog.multi && prog.preenchidos > 0) {
+          const idxFalta = prog.indicesVazios[0];
+          const alvoTxt = rotuloItemPorTipo(prog.tipo, idxFalta);
+          if (prog.inputs[idxFalta]) destacarElementoAvatar(prog.inputs[idxFalta]);
+          estadoAvatarQuestao.avisoParcialEnviado = true;
+          const msgFalta = prog.faltam === 1
+            ? `O tempo mínimo acabou! Vi que só falta ${alvoTxt} para liberar o botão de avançar.`
+            : `O tempo mínimo acabou! Você já fez ${prog.preenchidos} de ${prog.total} — só faltam <strong>${prog.faltam}</strong> (como ${alvoTxt}) para poder avançar.`;
+          falarAvatar(msgFalta, true, { textoBotaoDica: 'Quero uma dica!' });
+        } else {
+          falarAvatar('O tempo mínimo já acabou! Assim que você responder, o botão de avançar libera. Se quiser, ainda pode pedir uma dica abaixo!', true, { textoBotaoDica: 'Quero uma dica!' });
+        }
+      }
+    }
+
+    // =========================================================================
+    // MOTOR DE DICAS INTELIGENTES POR TIPO DE QUESTÃO (ZERO RESPOSTA PRONTA)
+    // =========================================================================
+    function pedirDicaAvatar() {
+      if (estadoAvatarQuestao.dicaUsada || !cadernoAtivo) return;
+      const q = obterQuestaoAtivaAtual();
+      if (!q) return;
+
+      const prog = inspecionarProgressoQuestaoAtual();
+      estadoAvatarQuestao.dicaUsada = true;
+
+      // 1. MÚLTIPLA ESCOLHA: elimina NO MÁXIMO 1 alternativa incorreta
+      if (q.tipo === "multipla_escolha" && q.opcoes) {
+        const gabarito = String(q.resposta || "").trim().toUpperCase();
+        const letrasDisponiveis = ['A', 'B', 'C', 'D', 'E'].filter(l => q.opcoes[l] && String(q.opcoes[l]).trim() !== "");
+        const erradas = letrasDisponiveis.filter(l => l !== gabarito);
+
+        if (letrasDisponiveis.length >= 3 && erradas.length >= 1) {
+          const escolhida = erradas[Math.floor(Math.random() * erradas.length)];
+          estadoAvatarQuestao.alternativaEliminada = escolhida;
+          const radio = document.getElementById('opt_' + escolhida);
+          if (radio) {
+            if (radio.checked) radio.checked = false;
+            radio.disabled = true;
+            if (radio.parentElement) radio.parentElement.classList.add('opcao-eliminada-avatar');
+            verificarPreenchimento();
+          }
+          salvarEMostrarDicaAvatar(`Para te ajudar a raciocinar, eliminei <strong>1 alternativa incorreta (${escolhida})</strong>. Releia as outras com calma e consulte sua apostila!`);
+          return;
+        }
+      }
+
+      // 2. ASSERÇÃO-RAZÃO: elimina NO MÁXIMO 1 opção incorreta entre I e V
+      if (q.tipo === "assercao_razao") {
+        const mapRetro = { "A": "I", "B": "II", "C": "III", "D": "IV", "E": "V" };
+        const gabRaw = String(q.resposta || "").trim().toUpperCase();
+        const gabarito = mapRetro[gabRaw] || gabRaw;
+        const opcoesAR = ["I", "II", "III", "IV", "V"];
+        const erradas = opcoesAR.filter(v => v !== gabarito);
+
+        if (erradas.length >= 1) {
+          const escolhida = erradas[Math.floor(Math.random() * erradas.length)];
+          const radio = document.getElementById('ass_' + escolhida);
+          if (radio) {
+            if (radio.checked) radio.checked = false;
+            radio.disabled = true;
+            if (radio.parentElement) radio.parentElement.classList.add('opcao-eliminada-avatar');
+            verificarPreenchimento();
+          }
+          salvarEMostrarDicaAvatar(`Para te ajudar nessa Asserção-Razão, eliminei <strong>1 opção incorreta (opção ${escolhida})</strong>. Avalie primeiro a afirmação I sozinha, depois a II, e veja se a II realmente explica a I!`);
+          return;
+        }
+      }
+
+      // 3. VERDADEIRO OU FALSO: foca exatamente no item que faltou marcar!
+      if (q.tipo === "verdadeiro_falso_mult") {
+        const lista = q.lista || [];
+        const inputs = prog.inputs;
+
+        // Verifica se digitou alguma letra diferente de V ou F
+        for (let i = 0; i < inputs.length; i++) {
+          const val = inputs[i].value.trim().toUpperCase();
+          if (val !== '' && val !== 'V' && val !== 'F') {
+            destacarElementoAvatar(inputs[i]);
+            salvarEMostrarDicaAvatar(`Opa! Na <strong>${i + 1}ª afirmação</strong> você digitou <strong>"${escapeHtml(val)}"</strong>. Aqui você só precisa colocar <strong>V</strong> (verdadeiro) ou <strong>F</strong> (falso)!`);
+            return;
+          }
+        }
+
+        const idxAlvo = prog.indicesVazios.length > 0 ? prog.indicesVazios[0] : 0;
+        const fraseAlvo = lista[idxAlvo] || "";
+        if (inputs[idxAlvo]) destacarElementoAvatar(inputs[idxAlvo]);
+
+        const prefixoProgresso = (prog.preenchidos > 0 && prog.faltam === 1)
+          ? `Vi que você já marcou <strong>${prog.preenchidos} de ${prog.total}</strong> e só falta a <strong>${idxAlvo + 1}ª afirmação</strong>! `
+          : (prog.faltam > 0
+              ? `Vamos olhar com calma para a <strong>${idxAlvo + 1}ª afirmação</strong> (que ainda está em branco): `
+              : `Você já marcou todas as afirmações! Dando um foco na <strong>${idxAlvo + 1}ª</strong> para revisar: `);
+
+        const palavraAlerta = detectarPalavraAtencao(fraseAlvo);
+        const chaves = extrairPalavrasChaveTexto(fraseAlvo, 2);
+        const temaTxt = chaves.length > 0 ? ` sobre <strong>"${escapeHtml(chaves.join('" e "'))}"</strong>` : '';
+
+        if (palavraAlerta) {
+          salvarEMostrarDicaAvatar(`${prefixoProgresso}Repare na palavra <strong>"${escapeHtml(palavraAlerta)}"</strong>${temaTxt}. Confira na sua apostila se essa afirmação vale exatamente desse jeito — será que é <strong>V</strong> ou <strong>F</strong>?`);
+        } else if (chaves.length > 0) {
+          salvarEMostrarDicaAvatar(`${prefixoProgresso}Ela fala${temaTxt}. Dê uma conferida rápida nesse conceito na sua <strong>apostila ou caderno</strong> para confirmar se a frase está certa (<strong>V</strong>) ou tem algum detalhe trocado (<strong>F</strong>)!`);
+        } else {
+          salvarEMostrarDicaAvatar(`${prefixoProgresso}Releia a frase <em>"${escapeHtml(resumirTrecho(fraseAlvo, 75))}"</em> comparando cada detalhe com sua apostila — será <strong>V</strong> ou <strong>F</strong>?`);
+        }
+        return;
+      }
+
+      // 4. ASSOCIAÇÃO: foca no item em branco da Coluna B e elimina 1 opção errada da Coluna A (se houver >= 3 opções)
+      if (q.tipo === "associacao") {
+        const colA = q.colunaA || [];
+        const colB = q.colunaB || [];
+        const gSlots = String(q.resposta || "").split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+        const inputs = prog.inputs;
+
+        // Valida se há número fora da faixa 1..colA.length
+        for (let i = 0; i < inputs.length; i++) {
+          const val = inputs[i].value.trim();
+          if (val !== '') {
+            const num = parseInt(val, 10);
+            if (isNaN(num) || num < 1 || (colA.length > 0 && num > colA.length)) {
+              destacarElementoAvatar(inputs[i]);
+              salvarEMostrarDicaAvatar(`Atenção no <strong>${i + 1}º item da Coluna B</strong>: digite apenas um número entre <strong>1 e ${colA.length}</strong> (que são os itens da Coluna A)!`);
+              return;
+            }
+          }
+        }
+
+        const idxAlvo = prog.indicesVazios.length > 0 ? prog.indicesVazios[0] : 0;
+        if (inputs[idxAlvo]) destacarElementoAvatar(inputs[idxAlvo]);
+
+        const prefixoProgresso = (prog.preenchidos > 0 && prog.faltam === 1)
+          ? `Vi que você já associou <strong>${prog.preenchidos} de ${prog.total}</strong> e só falta o <strong>${idxAlvo + 1}º item da Coluna B</strong>! `
+          : (prog.faltam > 0
+              ? `Vamos focar no <strong>${idxAlvo + 1}º item da Coluna B</strong> (que ainda está em branco): `
+              : `Você já preencheu todos! Para revisar o <strong>${idxAlvo + 1}º item da Coluna B</strong>: `);
+
+        const gabNum = parseInt(gSlots[idxAlvo], 10);
+        if (colA.length >= 3 && !isNaN(gabNum)) {
+          const errados = [];
+          for (let n = 1; n <= colA.length; n++) {
+            if (n !== gabNum) errados.push(n);
+          }
+          const numEliminado = errados[Math.floor(Math.random() * errados.length)];
+          const descEliminada = resumirTrecho(colA[numEliminado - 1] || '', 45);
+          salvarEMostrarDicaAvatar(`${prefixoProgresso}Para te ajudar a decidir, esse item <strong>não</strong> corresponde ao número <strong>${numEliminado}</strong> (<em>"${escapeHtml(descEliminada)}"</em>). Compare com os outros números da Coluna A na sua apostila!`);
+          return;
+        } else {
+          const textoB = (q.b_is_img && String(colB[idxAlvo] || '').startsWith('http')) ? 'a imagem ao lado' : `<em>"${escapeHtml(resumirTrecho(colB[idxAlvo] || '', 55))}"</em>`;
+          salvarEMostrarDicaAvatar(`${prefixoProgresso}Compare ${textoB} com cada definição da Coluna A consultando sua apostila para ver qual combina melhor!`);
+          return;
+        }
+      }
+
+      // 5. ORDENAÇÃO DE PASSOS: detecta repetidos/inválidos OU dá pista de posição (primeira/segunda metade ou elimina 1 posição) para o passo em branco
+      if (q.tipo === "ordenacao") {
+        const lista = q.lista || [];
+        const totalPassos = lista.length;
+        const gSlots = String(q.resposta || "").split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+        const inputs = prog.inputs;
+
+        // Verifica números repetidos ou fora do intervalo 1..totalPassos
+        const usados = {};
+        for (let i = 0; i < inputs.length; i++) {
+          const val = inputs[i].value.trim();
+          if (val !== '') {
+            const num = parseInt(val, 10);
+            if (isNaN(num) || num < 1 || num > totalPassos) {
+              destacarElementoAvatar(inputs[i]);
+              salvarEMostrarDicaAvatar(`Atenção no <strong>${i + 1}º passo</strong>: use apenas números de <strong>1 até ${totalPassos}</strong>!`);
+              return;
+            }
+            if (usados[num] !== undefined) {
+              destacarElementoAvatar(inputs[i]);
+              salvarEMostrarDicaAvatar(`Opa! Você repetiu o número <strong>${num}</strong> nos passos ${usados[num] + 1} e ${i + 1}. Na ordenação, cada passo recebe um número diferente de <strong>1 até ${totalPassos}</strong>!`);
+              return;
+            }
+            usados[num] = i;
+          }
+        }
+
+        const idxAlvo = prog.indicesVazios.length > 0 ? prog.indicesVazios[0] : 0;
+        if (inputs[idxAlvo]) destacarElementoAvatar(inputs[idxAlvo]);
+        const trechoPasso = resumirTrecho(lista[idxAlvo] || '', 55);
+        const gabPos = parseInt(gSlots[idxAlvo], 10);
+
+        const prefixoProgresso = (prog.preenchidos > 0 && prog.faltam === 1)
+          ? `Vi que você já numerou <strong>${prog.preenchidos} de ${prog.total}</strong> e só falta o passo <em>"${escapeHtml(trechoPasso)}"</em>! `
+          : `Olhando para o passo <em>"${escapeHtml(trechoPasso)}"</em>: `;
+
+        if (!isNaN(gabPos) && totalPassos >= 4) {
+          const metade = Math.ceil(totalPassos / 2);
+          const onde = gabPos <= metade ? 'na <strong>primeira metade</strong> (mais para o início)' : 'na <strong>segunda metade</strong> (mais para o final)';
+          salvarEMostrarDicaAvatar(`${prefixoProgresso}Dica de sequência: pense que essa etapa acontece ${onde} do processo. Confira na apostila para fechar a ordem exata!`);
+          return;
+        } else if (!isNaN(gabPos) && totalPassos === 3) {
+          const erradas = [1, 2, 3].filter(n => n !== gabPos);
+          const posErrada = erradas[Math.floor(Math.random() * erradas.length)];
+          salvarEMostrarDicaAvatar(`${prefixoProgresso}Para ajudar no raciocínio, essa etapa <strong>não</strong> é a <strong>${posErrada}ª posição</strong>. Pense na sequência lógica entre as outras duas!`);
+          return;
+        }
+
+        salvarEMostrarDicaAvatar(`${prefixoProgresso}Identifique primeiro qual etapa precisa acontecer antes de todas e qual encerra o processo.`);
+        return;
+      }
+
+      // 6. PREENCHIMENTO DE LACUNAS (COMPLETAR FRASE): foca na lacuna em branco com contagem + pista de letras
+      if (q.tipo === "lacunas") {
+        const gSlots = String(q.resposta || "").split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+        const inputs = prog.inputs;
+        const idxAlvo = prog.indicesVazios.length > 0 ? prog.indicesVazios[0] : 0;
+        if (inputs[idxAlvo]) destacarElementoAvatar(inputs[idxAlvo]);
+
+        if (gSlots[idxAlvo]) {
+          const palavraBase = gSlots[idxAlvo].split('/')[0].trim();
+          const palavras = palavraBase.split(/\s+/).filter(Boolean);
+          const primeiraLetra = palavraBase.charAt(0).toUpperCase();
+          const ultimaLetra = palavraBase.charAt(palavraBase.length - 1).toUpperCase();
+          const qtdLetras = palavraBase.replace(/\s+/g, '').length;
+
+          const prefixoProgresso = (prog.multi && prog.preenchidos > 0 && prog.faltam === 1)
+            ? `Vi que você já completou <strong>${prog.preenchidos} de ${prog.total}</strong> e só falta a <strong>${idxAlvo + 1}ª lacuna</strong>! `
+            : `Pista para a <strong>${idxAlvo + 1}ª lacuna</strong>: `;
+
+          if (palavras.length > 1) {
+            salvarEMostrarDicaAvatar(`${prefixoProgresso}pense em uma expressão de <strong>${palavras.length} palavras</strong> que começa com a letra <strong>"${escapeHtml(primeiraLetra)}"</strong>. Confira na sua apostila!`);
+          } else if (qtdLetras >= 6) {
+            salvarEMostrarDicaAvatar(`${prefixoProgresso}pense em uma palavra de <strong>${qtdLetras} letras</strong> que começa com <strong>"${escapeHtml(primeiraLetra)}"</strong> e termina com <strong>"${escapeHtml(ultimaLetra)}"</strong>. Confira na sua apostila!`);
+          } else {
+            salvarEMostrarDicaAvatar(`${prefixoProgresso}pense em um termo de <strong>${qtdLetras} letras</strong> que começa com a letra <strong>"${escapeHtml(primeiraLetra)}"</strong>. Confira na sua apostila!`);
+          }
+          return;
+        }
+      }
+
+      // 7. CERTO OU ERRADO: analisa a afirmação real e destaca palavras-chave ou termos absolutos (sem entregar C/E)
+      if (q.tipo === "certo_errado") {
+        const enunciado = q.enunciado || "";
+        const palavraAlerta = detectarPalavraAtencao(enunciado);
+        const chaves = extrairPalavrasChaveTexto(enunciado, 2);
+
+        if (palavraAlerta) {
+          salvarEMostrarDicaAvatar(`Repare bem na palavra <strong>"${escapeHtml(palavraAlerta)}"</strong> nessa afirmação! Confira na sua apostila se não existe nenhuma exceção antes de escolher <strong>CERTO</strong> ou <strong>ERRADO</strong>.`);
+        } else if (chaves.length > 0) {
+          salvarEMostrarDicaAvatar(`Foque nos termos <strong>"${escapeHtml(chaves.join('" e "'))}"</strong> citados na frase. Releia esse conceito na sua apostila para ver se a afirmação está totalmente correta ou se trocou algum detalhe!`);
+        } else {
+          salvarEMostrarDicaAvatar('Releia a afirmação palavra por palavra e compare com a sua apostila para verificar se há algum detalhe incorreto.');
+        }
+        return;
+      }
+
+      // 8. SUBJETIVAS (Discursiva, Estudo de Caso, Resposta Curta): lê o que o aluno já escreveu e aponta 1 eixo faltante
+      if (["dissertativa", "estudo_caso", "resposta_curta"].includes(q.tipo)) {
+        const textarea = document.querySelector('#areaQuestaoAtiva textarea.in-teste');
+        const textoAtual = textarea ? textarea.value : "";
+        const analise = analisarSubjetivaLMS(textoAtual, q.criterios, q.resposta);
+
+        if (analise.faltantes && analise.faltantes.length > 0) {
+          const eixo = analise.faltantes[0].split('/')[0].trim();
+          const jaCaptados = analise.encontrados ? analise.encontrados.length : 0;
+          if (jaCaptados > 0) {
+            salvarEMostrarDicaAvatar(`Você já trouxe ótimos pontos na sua resposta! Para deixá-la ainda mais completa, vale conectar também a ideia de <strong>"${escapeHtml(eixo)}"</strong>. Confira suas anotações se precisar!`);
+          } else if (textoAtual.trim().length > 10) {
+            salvarEMostrarDicaAvatar(`Bom começo! Para acertar em cheio o que a questão pede, vale abordar também o conceito ligado a <strong>"${escapeHtml(eixo)}"</strong> com suas próprias palavras.`);
+          } else {
+            salvarEMostrarDicaAvatar(`Para destravar essa questão, pense e explique com suas palavras o que você aprendeu sobre <strong>"${escapeHtml(eixo)}"</strong>. Dê uma olhada na sua apostila!`);
+          }
+          return;
+        } else if (textoAtual.trim().length > 10) {
+          salvarEMostrarDicaAvatar('Sua resposta já contempla os conceitos principais da questão! Dê apenas uma revisada na clareza da frase antes de avançar.');
+          return;
+        }
+      }
+
+      salvarEMostrarDicaAvatar('Releia o enunciado com calma e consulte sua apostila ou anotações do caderno para confirmar seu raciocínio!');
+    }
+
+  </script>
+</body>
+</html>
